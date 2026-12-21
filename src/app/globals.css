@@ -552,11 +552,14 @@ nav.top .brand {
   font-size: 13px;
   margin: 0 0 3px;
 }
-.pcard h3 {
+.pcard h4 {
+  font-family: var(--display);
+  font-weight: 600;
+  margin: 0;
   font-size: 20px;
   line-height: 1.2;
 }
-.pcard h3 a {
+.pcard h4 a {
   text-decoration: none;
 }
 .stretch::after {
@@ -912,6 +915,7 @@ nav.top .brand {
 }
 .foot a {
   text-decoration: none;
+  padding: 6px 0;
 }
 .foot a:hover {
   color: var(--ink);
@@ -1162,5 +1166,117 @@ nav.top .brand {
   .btn,
   .us a {
     transition: none;
+  }
+}
+
+/* ---------- work with me ---------- */
+.work {
+  padding-top: 40px;
+}
+.work h1 {
+  font-size: clamp(36px, 4.6vw, 60px);
+  max-width: 18ch;
+}
+.work .lead + p {
+  margin-top: 28px;
+}
+.offers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 32px;
+}
+.offer {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.offer h3 {
+  font-size: 22px;
+}
+.offer p {
+  margin: 0;
+  color: var(--soft);
+}
+.offer ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.offer .proof {
+  margin-top: auto;
+  font-size: 14px;
+  color: var(--mut);
+}
+.offer .proof a {
+  color: var(--te);
+}
+.how {
+  list-style: none;
+  padding: 0;
+  margin: 32px 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.how li {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  border-top: 2px solid var(--line2);
+  padding-top: 16px;
+}
+.how li i {
+  font-style: normal;
+  color: var(--co);
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 600;
+}
+.how h3 {
+  font-size: 19px;
+}
+.how p {
+  margin: 6px 0 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 32px;
+}
+.faq details {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.faq summary {
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 17px;
+}
+.faq details p {
+  color: var(--soft);
+  margin: 10px 0 0;
+}
+@media (max-width: 980px) {
+  .offers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .how {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .how {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

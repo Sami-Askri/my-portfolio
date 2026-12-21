@@ -11,11 +11,11 @@ export default function ProjectCard({ p }: { p: Project }) {
         </span>
         <div>
           <p className="ctx">{p.ctx}</p>
-          <h3>
+          <h4>
             <Link href={`/projects/${p.id}`} className="stretch">
               {p.name}
             </Link>
-          </h3>
+          </h4>
         </div>
       </div>
       <p>{p.line}.</p>
