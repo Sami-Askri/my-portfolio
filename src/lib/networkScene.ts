@@ -1,11 +1,32 @@
-// @ts-nocheck
 // The homepage's 3D neural network, ported from the hand-tuned prototype.
 // Highlighted neurons in the middle layer are projects; their HTML labels are
-// positioned over the WebGL canvas every frame. Type checking is off for this
-// file only: it is imperative Three.js code tuned visually, and the public
-// surface (createNetwork's options and return value) is typed below.
+// positioned over the WebGL canvas every frame.
 
-import * as THREE from "three";
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  Color,
+  ColorManagement,
+  DoubleSide,
+  Group,
+  LinearSRGBColorSpace,
+  LineBasicMaterial,
+  LineSegments,
+  Mesh,
+  MeshBasicMaterial,
+  PerspectiveCamera,
+  Points,
+  PointsMaterial,
+  RingGeometry,
+  Scene,
+  SphereGeometry,
+  Sprite,
+  SpriteMaterial,
+  Vector3,
+  WebGLRenderer,
+} from "three";
 import { iconSvg } from "@/components/Icon";
 import type { Project } from "@/content/site";
 
@@ -21,14 +42,35 @@ export type NetworkOptions = {
   onOpen: (id: string) => void;
 };
 
-const esc = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
+type NodeT = {
+  m: Mesh<SphereGeometry, MeshBasicMaterial>;
+  gl: Sprite;
+  li: number;
+  i: number;
+  k: number;
+  pi: number;
+  v: number;
+  ring?: Mesh<RingGeometry, MeshBasicMaterial>;
+};
+type EdgeT = { a: NodeT; b: NodeT; li: number; w: number; ps: number[] };
+type PartT = { i: number; e: EdgeT; k: number; dur: number };
+type Zoom = {
+  t: number;
+  from: Vector3;
+  to: Vector3;
+  look: Vector3;
+  id: string;
+};
+type Disposable = { dispose: () => void };
+
+const ESC: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c] ?? c);
 
 /** Builds the scene. Returns a cleanup function, or null if WebGL is unavailable. */
 export function createNetwork(o: NetworkOptions): (() => void) | null {
@@ -49,53 +91,53 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     ty: 0,
     t: 0,
     focus: -1,
-    zoom: null,
+    zoom: null as Zoom | null,
     narrow: false,
     w: 0,
     h: 0,
   };
-  let renderer;
+  let renderer: WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+    renderer = new WebGLRenderer({ canvas: cv, antialias: true });
   } catch {
     return null;
   }
   // Match the prototype's look (tuned on Three.js r128, before colour management):
   // colours are used as-is, without sRGB/linear conversion.
-  THREE.ColorManagement.enabled = false;
-  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  ColorManagement.enabled = false;
+  renderer.outputColorSpace = LinearSRGBColorSpace;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setClearColor(0x0b0e13);
-  const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
-  const grp = new THREE.Group();
+  const scene = new Scene();
+  const cam = new PerspectiveCamera(42, 1, 0.1, 300);
+  const grp = new Group();
   scene.add(grp);
-  const disposables = [];
-  const keep = (x) => (disposables.push(x), x);
+  const disposables: Disposable[] = [];
+  const keep = <T extends Disposable>(x: T): T => (disposables.push(x), x);
 
   const gt = keep(
     (() => {
       const c = document.createElement("canvas");
       c.width = c.height = 64;
-      const x = c.getContext("2d");
+      const x = c.getContext("2d") as CanvasRenderingContext2D;
       const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
       g.addColorStop(0, "rgba(255,255,255,1)");
       g.addColorStop(0.2, "rgba(255,255,255,.45)");
       g.addColorStop(1, "rgba(255,255,255,0)");
       x.fillStyle = g;
       x.fillRect(0, 0, 64, 64);
-      return new THREE.CanvasTexture(c);
+      return new CanvasTexture(c);
     })(),
   );
-  const glow = (col, s, op) => {
-    const m = new THREE.Sprite(
+  const glow = (col: number, s: number, op: number) => {
+    const m = new Sprite(
       keep(
-        new THREE.SpriteMaterial({
+        new SpriteMaterial({
           map: gt,
           color: col,
           transparent: true,
           opacity: op,
-          blending: THREE.AdditiveBlending,
+          blending: AdditiveBlending,
           depthWrite: false,
         }),
       ),
@@ -103,32 +145,32 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     m.scale.setScalar(s);
     return m;
   };
-  const CO = new THREE.Color(0xff6b4a),
-    TE = new THREE.Color(0x5fd3c4),
-    DIM = new THREE.Color(0x323c49),
-    EDG = new THREE.Color(0x141b24),
-    tmp = new THREE.Color();
+  const CO = new Color(0xff6b4a),
+    TE = new Color(0x5fd3c4),
+    DIM = new Color(0x323c49),
+    EDG = new Color(0x141b24),
+    tmp = new Color();
   const L = [5, 12, 18, 10, 1],
     GAP = 3.5,
     SLOTS = [0, 2, 4, 6, 8, 10, 12, 14, 16];
-  const ng = keep(new THREE.SphereGeometry(0.13, 16, 12)),
-    pg = keep(new THREE.SphereGeometry(0.3, 24, 16)),
-    og = keep(new THREE.SphereGeometry(0.42, 24, 16));
-  const ringGeo = keep(new THREE.RingGeometry(0.5, 0.54, 48));
-  const lay = [],
-    labs = [];
+  const ng = keep(new SphereGeometry(0.13, 16, 12)),
+    pg = keep(new SphereGeometry(0.3, 24, 16)),
+    og = keep(new SphereGeometry(0.42, 24, 16));
+  const ringGeo = keep(new RingGeometry(0.5, 0.54, 48));
+  const lay: NodeT[][] = [],
+    labs: { nd: NodeT; el: HTMLElement }[] = [];
   L.forEach((n, li) => {
     const x = (li - (L.length - 1) / 2) * GAP,
       R = n === 1 ? 0 : 0.9 + 0.24 * n,
-      arr = [];
+      arr: NodeT[] = [];
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + li * 0.4;
       const pi = li === 2 ? SLOTS.indexOf(i) : -1,
         out = li === L.length - 1;
-      const m = new THREE.Mesh(
+      const m = new Mesh(
         pi >= 0 ? pg : out ? og : ng,
         keep(
-          new THREE.MeshBasicMaterial({
+          new MeshBasicMaterial({
             color: pi >= 0 || out ? 0xff6b4a : 0x323c49,
           }),
         ),
@@ -137,17 +179,17 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
       grp.add(m);
       const gl = glow(0xff6b4a, pi >= 0 ? 2.4 : out ? 3 : 1.3, 0);
       m.add(gl);
-      const nd = { m, gl, li, i, k: Math.random(), pi, v: 0 };
+      const nd: NodeT = { m, gl, li, i, k: Math.random(), pi, v: 0 };
       arr.push(nd);
       if (pi >= 0) {
-        const ring = new THREE.Mesh(
+        const ring = new Mesh(
           ringGeo,
           keep(
-            new THREE.MeshBasicMaterial({
+            new MeshBasicMaterial({
               color: 0xff6b4a,
               transparent: true,
               opacity: 0.7,
-              side: THREE.DoubleSide,
+              side: DoubleSide,
               depthWrite: false,
             }),
           ),
@@ -158,17 +200,18 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     }
     lay.push(arr);
   });
-  const E = [];
+  const E: EdgeT[] = [];
   for (let li = 0; li < L.length - 1; li++)
     lay[li].forEach((a) =>
       lay[li + 1].forEach((b) =>
         E.push({ a, b, li, w: (Math.random() * 2 - 1) * 0.7, ps: [] }),
       ),
     );
-  const edge = (a, b) => E.find((e) => e.a === a && e.b === b);
+  const edge = (a: NodeT, b: NodeT) => E.find((e) => e.a === a && e.b === b);
   P.forEach((p, pi) => {
     const pn = lay[2][SLOTS[pi]];
-    const mark = (e) => {
+    const mark = (e: EdgeT | undefined) => {
+      if (!e) return;
       e.ps.push(pi);
       e.w = 0.85 + Math.random() * 0.15;
     };
@@ -189,17 +232,17 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
       q = e.b.m.position;
     pos.set([p.x, p.y, p.z, q.x, q.y, q.z], i * 6);
   });
-  const lg = keep(new THREE.BufferGeometry());
-  lg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  lg.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const lg = keep(new BufferGeometry());
+  lg.setAttribute("position", new BufferAttribute(pos, 3));
+  lg.setAttribute("color", new BufferAttribute(col, 3));
   grp.add(
-    new THREE.LineSegments(
+    new LineSegments(
       lg,
       keep(
-        new THREE.LineBasicMaterial({
+        new LineBasicMaterial({
           vertexColors: true,
           transparent: true,
-          blending: THREE.AdditiveBlending,
+          blending: AdditiveBlending,
           depthWrite: false,
         }),
       ),
@@ -210,33 +253,33 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
   const NP = 700,
     ppos = new Float32Array(NP * 3),
     pcol = new Float32Array(NP * 3),
-    parts = [],
-    free = [];
+    parts: PartT[] = [],
+    free: number[] = [];
   for (let i = 0; i < NP; i++) {
     free.push(i);
     ppos[i * 3 + 1] = 999;
   }
-  const pgeo = keep(new THREE.BufferGeometry());
-  pgeo.setAttribute("position", new THREE.BufferAttribute(ppos, 3));
-  pgeo.setAttribute("color", new THREE.BufferAttribute(pcol, 3));
+  const pgeo = keep(new BufferGeometry());
+  pgeo.setAttribute("position", new BufferAttribute(ppos, 3));
+  pgeo.setAttribute("color", new BufferAttribute(pcol, 3));
   grp.add(
-    new THREE.Points(
+    new Points(
       pgeo,
       keep(
-        new THREE.PointsMaterial({
+        new PointsMaterial({
           size: 0.32,
           map: gt,
           vertexColors: true,
           transparent: true,
           depthWrite: false,
-          blending: THREE.AdditiveBlending,
+          blending: AdditiveBlending,
         }),
       ),
     ),
   );
-  const spawn = (e, dur) => {
+  const spawn = (e: EdgeT, dur: number) => {
     if (!free.length) return;
-    const i = free.pop();
+    const i = free.pop() as number;
     parts.push({ i, e, k: 0, dur: dur * (0.85 + Math.random() * 0.3) });
   };
 
@@ -248,12 +291,12 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     dp[i * 3 + 1] = (Math.random() - 0.5) * 36;
     dp[i * 3 + 2] = -8 - Math.random() * 30;
   }
-  const dg = keep(new THREE.BufferGeometry());
-  dg.setAttribute("position", new THREE.BufferAttribute(dp, 3));
-  const dust = new THREE.Points(
+  const dg = keep(new BufferGeometry());
+  dg.setAttribute("position", new BufferAttribute(dp, 3));
+  const dust = new Points(
     dg,
     keep(
-      new THREE.PointsMaterial({
+      new PointsMaterial({
         size: 0.08,
         color: 0x5f7385,
         transparent: true,
@@ -265,7 +308,7 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
   scene.add(dust);
 
   // HTML labels over the canvas.
-  const mkLab = (nd, html, cls, tag) => {
+  const mkLab = (nd: NodeT, html: string, cls: string, tag?: string) => {
     const el = document.createElement(tag || "div");
     el.className = cls;
     el.innerHTML = html;
@@ -278,15 +321,15 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     el.dataset.dx = String(d);
   });
   const outEl = mkLab(lay[4][0], "Let's talk", "lab out", "a");
-  outEl.href = o.contactHref;
-  const pns = [];
+  (outEl as HTMLAnchorElement).href = o.contactHref;
+  const pns: HTMLButtonElement[] = [];
   P.forEach((p, pi) => {
     const b = mkLab(
       lay[2][SLOTS[pi]],
       `<span class="lg">${iconSvg(p.icon)}</span><span class="nm">${esc(p.name)}</span>`,
       "pn",
       "button",
-    );
+    ) as HTMLButtonElement;
     b.type = "button";
     b.setAttribute("aria-label", `Open project: ${p.name}`);
     b.addEventListener("pointerenter", () => (H.focus = pi));
@@ -301,7 +344,7 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     pns.push(b);
   });
 
-  const home = { p: new THREE.Vector3(), l: new THREE.Vector3() };
+  const home = { p: new Vector3(), l: new Vector3() };
   const fit = () => {
     const w = cv.clientWidth,
       h = cv.clientHeight;
@@ -329,7 +372,7 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
   };
   const ro = new ResizeObserver(fit);
   ro.observe(cv);
-  const onMove = (e) => {
+  const onMove = (e: PointerEvent) => {
     const b = hero.getBoundingClientRect();
     H.tx = ((e.clientX - b.left) / b.width) * 2 - 1;
     H.ty = ((e.clientY - b.top) / b.height) * 2 - 1;
@@ -339,9 +382,9 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
   };
   hero.addEventListener("pointermove", onMove);
   hero.addEventListener("pointerleave", onLeave);
-  const wp = new THREE.Vector3(),
-    pr = new THREE.Vector3();
-  function zoomTo(pi) {
+  const wp = new Vector3(),
+    pr = new Vector3();
+  function zoomTo(pi: number) {
     if (reduce) {
       o.onOpen(P[pi].id);
       return;
@@ -364,8 +407,8 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     CYC = L.length + 1.2;
   let lastF = -9,
     cyc = -1;
-  const act = (ph, x) => Math.exp(-((ph - x) ** 2) * 2.4);
-  function stepHero(dt) {
+  const act = (ph: number, x: number) => Math.exp(-((ph - x) ** 2) * 2.4);
+  function stepHero(dt: number) {
     H.t += dt;
     const t = H.t;
     H.mx += (H.tx - H.mx) * 0.05;
@@ -503,7 +546,7 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     drawHero();
   } else {
     let last = performance.now();
-    const loop = (now) => {
+    const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
