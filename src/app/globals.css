@@ -1290,3 +1290,17 @@ nav.top .lang {
 .ask .note {
   margin-top: 12px;
 }
+
+/* Small screens: put the chart label above its bar so long values fit. */
+@media (max-width: 480px) {
+  .rfig .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .bar i {
+    flex-shrink: 1;
+  }
+  .bar b {
+    flex: none;
+  }
+}

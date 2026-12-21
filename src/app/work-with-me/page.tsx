@@ -104,11 +104,11 @@ export default function WorkWithMe() {
       <section className="band">
         <div className="wrap">
           <p className="kick">Work with me</p>
-          <h1>AI agents and automations that actually get used</h1>
+          <h1>AI agents and automations, built to be used</h1>
           <p className="lead">
-            I build assistants, agents and automations for small teams, and ship
-            them with the same CI/CD and security I use at work. You get a
-            working tool, not a slide deck.
+            I can build assistants, agents and automations for your team, and
+            ship them with proper CI/CD and security. You get a working tool,
+            not a slide deck.
           </p>
           <p>
             <a
