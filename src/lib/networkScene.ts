@@ -39,6 +39,8 @@ export type NetworkOptions = {
   domains: readonly string[];
   reduce: boolean;
   contactHref: string;
+  contactLabel: string;
+  openLabel: string;
   onOpen: (id: string) => void;
 };
 
@@ -320,7 +322,7 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     const el = mkLab(nd, esc(DOM[d]), "lab");
     el.dataset.dx = String(d);
   });
-  const outEl = mkLab(lay[4][0], "Let's talk", "lab out", "a");
+  const outEl = mkLab(lay[4][0], esc(o.contactLabel), "lab out", "a");
   (outEl as HTMLAnchorElement).href = o.contactHref;
   const pns: HTMLButtonElement[] = [];
   P.forEach((p, pi) => {
@@ -331,7 +333,7 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
       "button",
     ) as HTMLButtonElement;
     b.type = "button";
-    b.setAttribute("aria-label", `Open project: ${p.name}`);
+    b.setAttribute("aria-label", `${o.openLabel} ${p.name}`);
     b.addEventListener("pointerenter", () => (H.focus = pi));
     b.addEventListener("pointerleave", () => {
       if (H.focus === pi) H.focus = -1;

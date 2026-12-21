@@ -1280,3 +1280,13 @@ nav.top .brand {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+nav.top .lang {
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.ask .note {
+  margin-top: 12px;
+}

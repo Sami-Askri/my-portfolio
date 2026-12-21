@@ -4,10 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
-import { DOMAINS, PERSON, PROJECTS } from "@/content/site";
+import { base, getDomains, getProjects, type Locale, UI } from "@/content/i18n";
+import { PERSON } from "@/content/site";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
-export default function NetworkHero() {
+export default function NetworkHero({ locale }: { locale: Locale }) {
+  const t = UI[locale].hero;
+  const projects = getProjects(locale);
+  const prefix = base(locale);
   const hero = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const labels = useRef<HTMLDivElement>(null);
@@ -36,11 +40,14 @@ export default function NetworkHero() {
         canvas: canvas.current,
         labels: labels.current,
         fade: fade.current,
-        projects: PROJECTS,
-        domains: DOMAINS,
+        projects: getProjects(locale),
+        domains: getDomains(locale),
+        contactLabel: UI[locale].hero.talk,
+        openLabel: UI[locale].hero.open,
         reduce,
         contactHref: "#contact",
-        onOpen: (id) => routerRef.current.push(`/projects/${id}`),
+        onOpen: (id) =>
+          routerRef.current.push(`${base(locale)}/projects/${id}`),
       });
       if (!cleanup) setFailed(true);
     });
@@ -48,21 +55,18 @@ export default function NetworkHero() {
       cancelled = true;
       cleanup?.();
     };
-  }, [reduce]);
+  }, [reduce, locale]);
 
   return (
     <header id="hero" ref={hero}>
       <canvas ref={canvas} id="nn" />
       <div className="scrim" />
       <div className="intro">
-        <p className="role">{PERSON.role}</p>
-        <h1>I build AI agents and the systems they run on.</h1>
-        <p className="sub">
-          Engineering student at {PERSON.school} and work-study software
-          engineer at {PERSON.employer}. Agents, full-stack and DevSecOps.
-        </p>
+        <p className="role">{t.role}</p>
+        <h1>{t.h1}</h1>
+        <p className="sub">{t.sub}</p>
         <a className="btn" href="#work">
-          Explore projects
+          {t.explore}
         </a>
         <a className="btn g" href={PERSON.github}>
           GitHub
@@ -71,9 +75,9 @@ export default function NetworkHero() {
       <div ref={labels} id="labels" />
       {failed ? (
         <ul className="fallback">
-          {PROJECTS.map((p) => (
+          {projects.map((p) => (
             <li key={p.id}>
-              <Link href={`/projects/${p.id}`}>
+              <Link href={`${prefix}/projects/${p.id}`}>
                 <Icon name={p.icon} />
                 {p.short}
               </Link>
@@ -81,7 +85,7 @@ export default function NetworkHero() {
           ))}
         </ul>
       ) : (
-        <p className="hint">Each ringed neuron is a project. Click one.</p>
+        <p className="hint">{t.hint}</p>
       )}
       <div ref={fade} className="fade" />
     </header>

@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: "%s · Sami Askri",
   },
   description,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { en: "/", fr: "/fr" } },
   openGraph: {
     type: "website",
     url: "/",

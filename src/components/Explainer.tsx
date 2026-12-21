@@ -7,12 +7,16 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 const STEP_SECONDS = 3.2;
 
 /** Plays a project's explainer animation and highlights the step it is on. */
+type Labels = { pause: string; play: string; anim: string; joiner: string };
+
 export default function Explainer({
   id,
   steps,
+  labels,
 }: {
   id: string;
   steps: string[];
+  labels: Labels;
 }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const [step, setStep] = useState(0);
@@ -92,7 +96,7 @@ export default function Explainer({
         <canvas
           ref={cv}
           role="img"
-          aria-label={`Animation of how it works: ${steps.join(", then ")}.`}
+          aria-label={`${labels.anim} ${steps.join(labels.joiner)}.`}
         />
         {!reduce && (
           <button
@@ -101,7 +105,7 @@ export default function Explainer({
             onClick={() => setPaused((p) => !p)}
             aria-pressed={paused}
           >
-            {paused ? "Play" : "Pause"}
+            {paused ? labels.play : labels.pause}
           </button>
         )}
       </div>

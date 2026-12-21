@@ -2,12 +2,17 @@ import type { MetadataRoute } from "next";
 import { PERSON, PROJECTS } from "@/content/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const page = (path: string, priority: number) => ({
+    url: `${PERSON.site}${path}`,
+    changeFrequency: "monthly" as const,
+    priority,
+  });
   return [
-    { url: PERSON.site, changeFrequency: "monthly", priority: 1 },
-    ...PROJECTS.map((p) => ({
-      url: `${PERSON.site}/projects/${p.id}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
+    page("", 1),
+    page("/fr", 0.9),
+    ...PROJECTS.flatMap((p) => [
+      page(`/projects/${p.id}`, 0.7),
+      page(`/fr/projects/${p.id}`, 0.6),
+    ]),
   ];
 }

@@ -1,54 +1,42 @@
 # Sami Askri – Portfolio
 
-## Overview
-This repository contains the source code for my personal developer portfolio.  
-The website presents my background, professional experiences, and technical expertise as a Computer Science Engineering student at CPE Lyon and Software Engineer at Siemens Industry Software.
+Source of [samiaskri.com](https://samiaskri.com): a software and AI engineer's portfolio, in English and French.
 
-It was built with performance, accessibility, and clarity in mind, using a modern React-based stack and a minimalist design approach.
+## What's on the site
 
----
+- **A 3D neural network hero.** Each ringed neuron is a project; click one and the camera dives in and opens it.
+- **Results, with the caveats.** RL agents compared with the baseline they have to beat, with the fine print next to the number.
+- **One page per project**, each with a short animation of how it works.
+- **Ask this portfolio**: a scripted agent that answers from the site's own content and shows each "tool call". No model, no API key.
+- **French version** at `/fr`, with a language switch on every page.
+- **Work with me** at `/work-with-me`: a freelance page, unlisted and not indexed for now.
 
-## Tech Stack
+## Stack
 
-**Core Technologies**
-- Next.js
-- TypeScript  
-- Tailwind CSS  
-- React  
+Next.js (App Router, fully static), React, TypeScript, Three.js, plain CSS. Biome for lint and formatting. Vercel Analytics.
 
-**Supporting Tools**
-- Node.js  
-- React Icons  
-- Git & GitHub  
+## Where things live
 
----
+| Path | What |
+|---|---|
+| `src/content/site.ts` | All English content: projects, results, stack, contact |
+| `src/content/i18n.ts` | French text and interface strings |
+| `src/lib/networkScene.ts` | The 3D network (loaded on demand) |
+| `src/lib/explainers.ts` | The nine project animations (canvas) |
+| `src/components/` | Page sections |
+| `src/app/` | Routes, metadata, sitemap, share images |
 
-## Features
-- Responsive layout for all screen sizes  
-- Light and dark mode support  
-- Dynamic grid for projects with modal details  
-- Organized and categorized tech stack display  
-- Smooth animations and hover transitions  
-- Resume access and contact links  
-- Optimized image loading via Next/Image  
+To add a project: add it to `PROJECTS` in `site.ts`, its French text in `i18n.ts`, an icon in `Icon.tsx`, and an animation in `explainers.ts`. The hero network has room for nine project neurons.
 
----
+## Run it
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint     # Biome
+```
 
 ## Deployment
-This project is deployed on Vercel, visit: samiaskri.com
 
----
-
-## About
-I am a Computer Science Engineering student at CPE Lyon, completing a work-study program as a Software Engineer and Full-Stack Developer at Siemens Industry Software.  
-My work focuses on designing and implementing reliable, efficient web and software solutions that support industrial applications, particularly in Model-Based Systems Engineering (MBSE).
-
----
-
-## Contact
-**GitHub:** [https://github.com/Sami-Askri](https://github.com/Sami-Askri)  
-**LinkedIn:** [https://www.linkedin.com/in/sami-askri-a90a5326b](https://www.linkedin.com/in/sami-askri-a90a5326b)  
-**Email:** [sami.askri88@gmail.com](mailto:sami.askri88@gmail.com)
-
----
-
+Deployed on Vercel from `main`.

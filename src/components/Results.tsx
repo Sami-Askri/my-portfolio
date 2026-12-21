@@ -1,9 +1,17 @@
 import Link from "next/link";
-import { PROJECTS } from "@/content/site";
+import { base, getProjects, type Locale } from "@/content/i18n";
 
 /** Each agent against the simple baseline it had to beat, with the caveat kept next to the number. */
-export default function Results({ only }: { only?: string }) {
-  const ps = PROJECTS.filter((p) => p.result && (!only || p.id === only));
+export default function Results({
+  locale,
+  only,
+}: {
+  locale: Locale;
+  only?: string;
+}) {
+  const ps = getProjects(locale).filter(
+    (p) => p.result && (!only || p.id === only),
+  );
   return (
     <div className="results">
       {ps.map((p) => {
@@ -16,7 +24,10 @@ export default function Results({ only }: { only?: string }) {
                 r.title
               ) : (
                 <>
-                  <Link href={`/projects/${p.id}`}>{p.short}</Link> · {r.title}
+                  <Link href={`${base(locale)}/projects/${p.id}`}>
+                    {p.short}
+                  </Link>{" "}
+                  · {r.title}
                 </>
               )}
             </figcaption>

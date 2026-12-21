@@ -1,8 +1,15 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import { base, type Locale, UI } from "@/content/i18n";
 import type { Project } from "@/content/site";
 
-export default function ProjectCard({ p }: { p: Project }) {
+export default function ProjectCard({
+  p,
+  locale,
+}: {
+  p: Project;
+  locale: Locale;
+}) {
   return (
     <article className="pcard">
       <div className="ph">
@@ -12,7 +19,7 @@ export default function ProjectCard({ p }: { p: Project }) {
         <div>
           <p className="ctx">{p.ctx}</p>
           <h4>
-            <Link href={`/projects/${p.id}`} className="stretch">
+            <Link href={`${base(locale)}/projects/${p.id}`} className="stretch">
               {p.name}
             </Link>
           </h4>
@@ -26,7 +33,7 @@ export default function ProjectCard({ p }: { p: Project }) {
         {p.tech.length > 5 && <span>+{p.tech.length - 5}</span>}
       </div>
       <span className="more" aria-hidden="true">
-        See how it works →
+        {UI[locale].work.seeHow}
       </span>
     </article>
   );
