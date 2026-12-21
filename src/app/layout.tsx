@@ -1,71 +1,89 @@
-'use client'
-
-import "./globals.css";
-import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
-import CvDropdown from "@/components/CvDropdown";
 import { Analytics } from "@vercel/analytics/next";
-import Script from "next/script";
-import { useEffect, useRef } from "react";
+import type { Metadata, Viewport } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
+import SiteNav from "@/components/SiteNav";
+import { PERSON } from "@/content/site";
+import "./globals.css";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // No icon overlap logic; icons will be handled in the bio card for mobile
-  const iconsRef = useRef<HTMLDivElement>(null);
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-grotesk",
+  display: "swap",
+});
+
+const description =
+  "Sami Askri is a software and AI engineer: engineering student at CPE Lyon and work-study software engineer at Siemens Industry Software. AI agents, reinforcement learning, full-stack and DevSecOps.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(PERSON.site),
+  title: {
+    default: "Sami Askri · Software & AI engineer",
+    template: "%s · Sami Askri",
+  },
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Sami Askri",
+    title: "Sami Askri · Software & AI engineer",
+    description,
+    locale: "en",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sami Askri · Software & AI engineer",
+    description,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0e13",
+  colorScheme: "dark",
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: PERSON.name,
+  jobTitle: PERSON.role,
+  url: PERSON.site,
+  email: `mailto:${PERSON.email}`,
+  sameAs: [PERSON.github, PERSON.linkedin],
+  worksFor: { "@type": "Organization", name: PERSON.employer },
+  alumniOf: { "@type": "CollegeOrUniversity", name: PERSON.school },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${grotesk.variable}`}>
       <body>
-        {/* Google Analytics (GA4) */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-JBYKCW2B26"
-          strategy="afterInteractive"
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <SiteNav />
+        <div id="main">{children}</div>
+        <footer className="foot">
+          <span>© {new Date().getFullYear()} Sami Askri</span>
+          <a href={PERSON.github}>GitHub</a>
+          <a href={PERSON.linkedin}>LinkedIn</a>
+          <a href={`mailto:${PERSON.email}`}>Email</a>
+        </footer>
+        <script
+          type="application/ld+json"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: static structured data
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <Script id="ga-gtag" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-JBYKCW2B26', {
-              page_path: window.location.pathname,
-            });
-          `}
-        </Script>
-
-        <main>{children}</main>
-
-        {/* Contact icons bottom-left */}
-        <div
-          ref={iconsRef}
-          className="hidden sm:flex fixed bottom-5 left-5 space-x-4 text-2xl text-gray-300 dark:text-gray-300 z-[60]"
-        >
-          {/* Mobile overlay to hide icons when a card is open or tapped */}
-          <div id="mobile-card-overlay" className="sm:hidden fixed inset-0 z-50 pointer-events-none" style={{ display: 'none' }}></div>
-          <a
-            href="https://github.com/Sami-Askri"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-blue-600 dark:hover:text-blue-400 transition transform hover:scale-110"
-          >
-            <FaGithub />
-          </a>
-          <a
-            href="https://linkedin.com/in/sami-askri-a90a5326b"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-blue-600 dark:hover:text-blue-400 transition transform hover:scale-110"
-          >
-            <FaLinkedin />
-          </a>
-          <a
-            href="mailto:sami.askri88@gmail.com"
-            className="hover:text-blue-600 dark:hover:text-blue-400 transition transform hover:scale-110"
-          >
-            <FaEnvelope />
-          </a>
-
-          {/* CV dropdown */}
-          <CvDropdown />
-        </div>
-
-        {/* Vercel Analytics */}
         <Analytics />
       </body>
     </html>
