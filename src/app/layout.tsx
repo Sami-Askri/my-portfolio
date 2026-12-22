@@ -1,20 +1,16 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Archivo } from "next/font/google";
 import Assistant from "@/components/Assistant";
 import SiteNav from "@/components/SiteNav";
 import { PERSON } from "@/content/site";
 import "./globals.css";
 
-const inter = Inter({
+// One family for everything: its width axis goes from text to poster.
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-const grotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-grotesk",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -45,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0e13",
+  themeColor: "#120d0a",
   colorScheme: "dark",
 };
 
@@ -67,7 +63,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${grotesk.variable}`}>
+    <html lang="en" className={archivo.variable}>
       <body>
         <a className="skip" href="#main">
           Skip to content

@@ -37,23 +37,9 @@ const ramp = (t: number, a: number, b: number) => {
 const during = (t: number, a: number, b: number, e = 0.35) =>
   ramp(t, a, a + e) * (1 - ramp(t, b - e, b));
 
-/**
- * Hex to a linear colour, done by hand: the hero scene turns Three's global
- * colour management off, which would wash out every colour set the usual way.
- */
-const tint = (hex: string) => {
-  const c = new THREE.Color();
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-  });
-  c.r = r;
-  c.g = g;
-  c.b = b;
-  return c;
-};
+const tint = (hex: string) => new THREE.Color(hex);
 
-const CORAL = "#ff6b4a";
+const CORAL = "#ff5a1f";
 const TEAL = "#5fd3c4";
 
 export function createMascot(
@@ -237,7 +223,7 @@ export function createMascot(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   const sign = group(scene);
-  add(sign, box(SW + 0.14, SH + 0.14, 0.1, 0.09), coral);
+  add(sign, box(SW + 0.18, SH + 0.18, 0.1, 0.09), dark);
   add(
     sign,
     new THREE.PlaneGeometry(SW, SH),
@@ -253,7 +239,7 @@ export function createMascot(
     const x = board.getContext("2d");
     if (!x) return;
     const font = getComputedStyle(document.documentElement)
-      .getPropertyValue("--font-grotesk")
+      .getPropertyValue("--font-archivo")
       .trim();
     x.fillStyle = "#fffaf3";
     x.fillRect(0, 0, board.width, board.height);
@@ -263,7 +249,7 @@ export function createMascot(
     let size = 118;
     let lines: string[] = [];
     for (; size > 40; size -= 4) {
-      x.font = `600 ${size}px ${font ? `${font}, ` : ""}sans-serif`;
+      x.font = `800 ${size}px ${font ? `${font}, ` : ""}sans-serif`;
       lines = [];
       let line = "";
       for (const w of words.split(" ")) {

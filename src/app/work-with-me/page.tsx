@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Icon from "@/components/Icon";
+import type { CSSProperties } from "react";
+import Scene from "@/components/Scene";
+import { inkOn, SCENES } from "@/content/scenes";
 import { FAQ, OFFERS, STEPS } from "@/content/services";
+import { OFFER_SCENE } from "@/content/showcase";
 import { PERSON } from "@/content/site";
 
 // Not linked from the nav and not indexed until Sami confirms his work-study
@@ -17,17 +20,20 @@ export const metadata: Metadata = {
 
 export default function WorkWithMe() {
   return (
-    <main className="proj work">
-      <section className="band">
-        <div className="wrap">
-          <p className="kick">Work with me</p>
+    <main className="work">
+      <header
+        className="phero"
+        style={{ "--sbg": "#ffc629", "--sink": "#120d0a" } as CSSProperties}
+        data-scene-host
+      >
+        <div className="pcopy">
           <h1>AI agents and automations, built to be used</h1>
-          <p className="lead">
+          <p className="line">
             I can build assistants, agents and automations for your team, and
             ship them with proper CI/CD and security. You get a working tool,
             not a slide deck.
           </p>
-          <p>
+          <div className="row">
             <a
               className="btn"
               href={`mailto:${PERSON.email}?subject=Project%20enquiry`}
@@ -37,19 +43,28 @@ export default function WorkWithMe() {
             <Link className="btn g" href="/#work">
               See my projects
             </Link>
-          </p>
+          </div>
         </div>
-      </section>
+        <Scene id="desk-agent" eager />
+      </header>
 
       <section className="band alt" aria-labelledby="offers-h">
         <div className="wrap">
           <h2 id="offers-h">What I can build for you</h2>
           <div className="offers">
-            {OFFERS.map((o) => (
-              <article key={o.title} className="offer">
-                <span className="ic">
-                  <Icon name={o.icon} />
-                </span>
+            {OFFERS.map((o, i) => (
+              <article
+                key={o.title}
+                className="offer"
+                style={
+                  {
+                    "--sbg": SCENES[OFFER_SCENE[i]].bg,
+                    "--sink": inkOn(SCENES[OFFER_SCENE[i]].bg),
+                  } as CSSProperties
+                }
+                data-scene-host
+              >
+                <Scene id={OFFER_SCENE[i]} />
                 <h3>{o.title}</h3>
                 <p>{o.text}</p>
                 <ul>
@@ -98,8 +113,13 @@ export default function WorkWithMe() {
         </div>
       </section>
 
-      <section className="band contact" aria-labelledby="go-h">
-        <div className="wrap">
+      <section
+        className="contact"
+        style={{ "--sbg": "#ff6242", "--sink": "#120d0a" } as CSSProperties}
+        aria-labelledby="go-h"
+        data-scene-host
+      >
+        <div className="ccopy">
           <h2 id="go-h">Tell me what slows your team down</h2>
           <p className="lead">
             A few lines are enough: what the task is, who does it today, and how
@@ -117,6 +137,7 @@ export default function WorkWithMe() {
             </a>
           </div>
         </div>
+        <Scene id="paper-planes" transparent />
       </section>
     </main>
   );

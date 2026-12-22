@@ -31,13 +31,13 @@ const T = {
     thinking: "Thinking…",
     error: `I couldn't answer that. Try again, or email [${PERSON.email}](mailto:${PERSON.email}).`,
     signs: {
-      home: "Hi! Ask me anything",
-      results: "Curious about the numbers?",
-      work: "Which project fits you?",
-      stack: "Wondering if he knows your stack?",
-      contact: "Got a project in mind?",
-      project: "Questions about this one?",
-      services: "Tell me what you need",
+      home: "Hi! Ask me",
+      results: "Do they hold up?",
+      work: "Which one fits you?",
+      stack: "Know your stack?",
+      contact: "Got a project?",
+      project: "Any questions?",
+      services: "What do you need?",
     },
     ideas: [
       "What can Sami build for me?",
@@ -65,13 +65,13 @@ const T = {
     thinking: "Je réfléchis…",
     error: `Je n'ai pas pu répondre. Réessayez, ou écrivez à [${PERSON.email}](mailto:${PERSON.email}).`,
     signs: {
-      home: "Bonjour\u00a0! Une question\u00a0?",
-      results: "Envie d'en savoir plus\u00a0?",
-      work: "Quel projet vous parle\u00a0?",
-      stack: "Connaît-il vos outils\u00a0?",
-      contact: "Un projet en tête\u00a0?",
-      project: "Une question sur ce projet\u00a0?",
-      services: "De quoi avez-vous besoin\u00a0?",
+      home: "Une question\u00a0?",
+      results: "Ça tient la route\u00a0?",
+      work: "Lequel vous parle\u00a0?",
+      stack: "Et vos outils\u00a0?",
+      contact: "Un projet\u00a0?",
+      project: "Des questions\u00a0?",
+      services: "Un besoin\u00a0?",
     },
     ideas: [
       "Que peut construire Sami pour moi\u00a0?",
@@ -147,6 +147,7 @@ export default function Assistant() {
   const [q, setQ] = useState("");
   const [section, setSection] = useState<SignKey>(page);
   const [mood, setMood] = useState<Mood>("sign");
+  const [inHero, setInHero] = useState(false);
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const bot = useRef<Mascot | null>(null);
@@ -168,6 +169,17 @@ export default function Assistant() {
     return () => clearTimeout(id);
   }, []);
   useEffect(() => () => request.current?.abort(), []);
+  // The nav's "Ask the robot" button opens the chat from anywhere.
+  useEffect(() => {
+    const onOpen = () => {
+      setReady(true);
+      setHidden(false);
+      setOpen(true);
+      setMood("peek");
+    };
+    window.addEventListener("assistant:open", onOpen);
+    return () => window.removeEventListener("assistant:open", onOpen);
+  }, []);
 
   const showBot = ready && !hidden;
   useEffect(() => {
@@ -198,7 +210,13 @@ export default function Assistant() {
   // The sign follows the section on screen.
   useEffect(() => {
     setSection(page);
+    setInHero(false);
     if (page !== "home") return;
+    const hero = document.getElementById("hero");
+    const top = new IntersectionObserver(([e]) => setInHero(e.isIntersecting), {
+      rootMargin: "0px 0px -55% 0px",
+    });
+    if (hero) top.observe(hero);
     const seen = new Map<string, boolean>();
     const io = new IntersectionObserver(
       (es) => {
@@ -214,7 +232,10 @@ export default function Assistant() {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     }
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      top.disconnect();
+    };
   }, [page]);
 
   // Hold the sign for a while, then sit down until something changes.
@@ -342,7 +363,10 @@ export default function Assistant() {
   const ideas = project ? t.projectIdeas : t.ideas;
 
   return (
-    <div className={open ? "bot on" : "bot"} lang={locale}>
+    <div
+      className={`bot${open ? " on" : ""}${inHero ? " hold" : ""}`}
+      lang={locale}
+    >
       {!hidden && !failed && <canvas ref={canvas} className="botc" />}
       {open ? (
         <section className="botp" aria-label={t.title}>

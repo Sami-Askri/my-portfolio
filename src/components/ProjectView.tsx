@@ -1,9 +1,17 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import Explainer from "@/components/Explainer";
-import Icon from "@/components/Icon";
 import Results from "@/components/Results";
+import Scene from "@/components/Scene";
 import { base, getProjects, getStack, type Locale, UI } from "@/content/i18n";
+import { inkOn, SCENES } from "@/content/scenes";
+import { PROJECT_SCENE } from "@/content/showcase";
 import type { Project } from "@/content/site";
+
+const world = (id: string) => {
+  const { bg } = SCENES[PROJECT_SCENE[id]];
+  return { "--sbg": bg, "--sink": inkOn(bg) } as CSSProperties;
+};
 
 export default function ProjectView({
   p,
@@ -23,24 +31,19 @@ export default function ProjectView({
     .map((g) => g.label);
 
   return (
-    <main className="band proj">
-      <div className="wrap">
-        <nav className="crumbs" aria-label="Breadcrumb">
-          <Link href={`${prefix}/#work`}>{t.all}</Link>
-          <span>
-            {i + 1} {t.of} {all.length}
-          </span>
-        </nav>
-        <header className="pvhead">
-          <span className="ic">
-            <Icon name={p.icon} />
-          </span>
-          <div>
-            <p className="ctx">{p.ctx}</p>
-            <h1>{p.name}</h1>
-            <p className="line">{p.line}.</p>
-          </div>
-        </header>
+    <main className="proj">
+      <header className="phero" style={world(p.id)} data-scene-host>
+        <div className="pcopy">
+          <Link href={`${prefix}/#work`} className="back">
+            {t.all}
+          </Link>
+          <h1>{p.name}</h1>
+          <p className="line">{p.line}.</p>
+          <p className="ctx">{p.ctx}</p>
+        </div>
+        <Scene id={PROJECT_SCENE[p.id]} eager />
+      </header>
+      <div className="wrap pbody">
         <div className="pvgrid">
           <Explainer id={p.id} steps={p.steps} labels={t} />
           <div>
@@ -67,17 +70,28 @@ export default function ProjectView({
             <Results locale={locale} only={p.id} />
           </section>
         )}
-        <nav className="pn2" aria-label="More projects">
-          <Link href={`${prefix}/projects/${prev.id}`} rel="prev">
-            <span>{t.prev}</span>
-            <b>{prev.name}</b>
-          </Link>
-          <Link href={`${prefix}/projects/${next.id}`} rel="next">
-            <span>{t.next}</span>
-            <b>{next.name}</b>
-          </Link>
-        </nav>
       </div>
+      <nav className="pn2" aria-label="More projects">
+        {[
+          [prev, t.prev, "prev"],
+          [next, t.next, "next"],
+        ].map(([x, label, rel]) => {
+          const q = x as Project;
+          return (
+            <Link
+              key={rel as string}
+              href={`${prefix}/projects/${q.id}`}
+              rel={rel as string}
+              style={world(q.id)}
+              data-scene-host
+            >
+              <Scene id={PROJECT_SCENE[q.id]} />
+              <span>{label as string}</span>
+              <b>{q.name}</b>
+            </Link>
+          );
+        })}
+      </nav>
     </main>
   );
 }

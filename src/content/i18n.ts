@@ -233,8 +233,9 @@ export const UI = {
   en: {
     nav: {
       work: "Work",
-      ask: "Ask",
-      stack: "Stack",
+      ask: "Ask the robot",
+      agents: "Agents",
+      lab: "3D lab",
       contact: "Contact",
       other: "FR",
       otherLabel: "Version française",
@@ -244,12 +245,9 @@ export const UI = {
       h1: "I build AI agents and the systems they run on.",
       sub: "Engineering student at CPE Lyon and work-study software engineer at Siemens Industry Software. Agents, full-stack and DevSecOps.",
       explore: "Explore projects",
-      hint: "Each ringed neuron is a project. Click one.",
-      talk: "Let's talk",
-      open: "Open project:",
+      projects: "Projects, one per robot",
     },
     results: {
-      kick: "Results, with the caveats",
       h2: "Agents checked against the baseline they have to beat",
       lead: "Each agent is compared with the simple strategy it has to beat, on data it never trained on. The fine print stays next to the number.",
     },
@@ -272,18 +270,20 @@ export const UI = {
       ],
     },
     work: {
-      kick: "Work",
-      h2: "Nine projects, each with an animation of how it works",
-      seeHow: "See how it works →",
+      h2: "Nine projects",
+      lead: "Open one to watch how it works.",
     },
-    ask: {
-      kick: "Ask this portfolio",
-      h2: "An agent that knows this site",
-      lead: "Pick a question or type your own. It searches the projects, opens them and answers, showing each tool call on the way.",
-      note: "",
+    tour: {
+      h2: "What goes into an agent",
+      lead: "Pick a part.",
+    },
+    nets: {
+      h2: "And the networks underneath",
+      all: "See all 84 scenes",
+      allText:
+        "Every 3D scene on this site is code: no downloaded models, no video.",
     },
     stack: {
-      kick: "Stack",
       h2: "What I build with",
       tools: "tools",
       usedIn: "Used in",
@@ -313,8 +313,9 @@ export const UI = {
   fr: {
     nav: {
       work: "Projets",
-      ask: "Questions",
-      stack: "Outils",
+      ask: "Demander au robot",
+      agents: "Agents",
+      lab: "Labo 3D",
       contact: "Contact",
       other: "EN",
       otherLabel: "English version",
@@ -324,12 +325,9 @@ export const UI = {
       h1: "Je construis des agents IA et les systèmes qui les font tourner.",
       sub: "Élève ingénieur à CPE Lyon et ingénieur logiciel en alternance chez Siemens Industry Software. Agents, full-stack et DevSecOps.",
       explore: "Voir les projets",
-      hint: "Chaque neurone cerclé est un projet. Cliquez dessus.",
-      talk: "Discutons",
-      open: "Ouvrir le projet :",
+      projects: "Les projets, un par robot",
     },
     results: {
-      kick: "Résultats, avec leurs limites",
       h2: "Des agents comparés à la stratégie qu'ils doivent battre",
       lead: "Chaque agent est comparé à la stratégie simple qu'il doit battre, sur des données qu'il n'a jamais vues à l'entraînement. Les réserves restent à côté du chiffre.",
     },
@@ -352,18 +350,20 @@ export const UI = {
       ],
     },
     work: {
-      kick: "Projets",
-      h2: "Neuf projets, chacun avec une animation de son fonctionnement",
-      seeHow: "Voir comment ça marche →",
+      h2: "Neuf projets",
+      lead: "Ouvrez-en un pour voir comment il fonctionne.",
     },
-    ask: {
-      kick: "Interrogez ce portfolio",
-      h2: "Un agent qui connaît ce site",
-      lead: "Choisissez une question ou posez la vôtre. Il cherche dans les projets, les ouvre et répond, en montrant chaque appel d'outil.",
-      note: "L'agent répond en anglais.",
+    tour: {
+      h2: "Ce qu'il y a dans un agent",
+      lead: "Choisissez une pièce.",
+    },
+    nets: {
+      h2: "Et les réseaux en dessous",
+      all: "Voir les 84 scènes",
+      allText:
+        "Chaque scène 3D de ce site est du code : ni modèle téléchargé, ni vidéo.",
     },
     stack: {
-      kick: "Outils",
       h2: "Avec quoi je travaille",
       tools: "outils",
       usedIn: "Utilisé dans",

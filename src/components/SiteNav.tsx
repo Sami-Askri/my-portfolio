@@ -26,11 +26,22 @@ export default function SiteNav() {
       <Link href={`${home}/#work`} className="hide">
         {t.work}
       </Link>
-      <Link href={`${home}/#ask`}>{t.ask}</Link>
-      <Link href={`${home}/#stack`} className="hide">
-        {t.stack}
+      <Link href={`${home}/#agents`} className="hide">
+        {t.agents}
       </Link>
-      <Link href={`${home}/#contact`}>{t.contact}</Link>
+      <Link href="/lab" className="hide">
+        {t.lab}
+      </Link>
+      <Link href={`${home}/#contact`} className="hide">
+        {t.contact}
+      </Link>
+      <button
+        type="button"
+        className="askbtn"
+        onClick={() => window.dispatchEvent(new Event("assistant:open"))}
+      >
+        {t.ask}
+      </button>
       <Link
         href={other}
         hrefLang={fr ? "en" : "fr"}

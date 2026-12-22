@@ -11,14 +11,14 @@ export function makeExplainers(
   ex: CanvasRenderingContext2D,
 ): Record<string, DrawFn> {
   const C = {
-    co: "#ff6b4a",
-    te: "#5fd3c4",
-    am: "#f2c14e",
-    ink: "#e8edf2",
-    mut: "#93a0b0",
-    pan: "#161d26",
-    ln: "#2a3340",
-    bg: "#0d1218",
+    co: "#ff5a1f",
+    te: "#ffdcb0",
+    am: "#ffc21a",
+    ink: "#fff8ef",
+    mut: "#b3a499",
+    pan: "#241b16",
+    ln: "#46362c",
+    bg: "#120d0a",
   };
   const rr = (x, y, w, h, r) => {
     ex.beginPath();
@@ -37,7 +37,7 @@ export function makeExplainers(
   };
   const tx = (s, x, y, c, sz, al) => {
     ex.fillStyle = c || C.ink;
-    ex.font = (sz || 15) + "px Inter,sans-serif";
+    ex.font = (sz || 15) + "px Archivo,sans-serif";
     ex.textAlign = al || "center";
     ex.fillText(s, x, y);
   };
@@ -74,7 +74,7 @@ export function makeExplainers(
           55 * Math.sin(x / 95) -
           30 * Math.sin(x / 37 + 1) -
           18 * Math.sin(x / 19);
-      ex.fillStyle = "#141c26";
+      ex.fillStyle = "#241b16";
       ex.beginPath();
       ex.moveTo(X0, 400);
       for (let x = X0; x <= X1; x += 6) ex.lineTo(x, elev(x));
@@ -91,7 +91,7 @@ export function makeExplainers(
         for (let i = 0; i < 6; i++) {
           const y = 60 + i * 14,
             o = (t * 60 + i * 90) % 720;
-          line(X0 + o, y, X0 + o + 40, y, "rgba(147,160,176,.3)", 2);
+          line(X0 + o, y, X0 + o + 40, y, "rgba(179,164,153,.3)", 2);
         }
         tx("wind", X0, 50, C.mut, 13, "left");
       }
@@ -105,7 +105,7 @@ export function makeExplainers(
       }
       tx("power every 10 m", X0, 440, C.mut, 12, "left");
       if (s >= 1) {
-        dot(gx, elev(gx) - 10, 6, "#5a6676");
+        dot(gx, elev(gx) - 10, 6, "#7d6a5d");
         if (s >= 3) tx("constant pace", gx, elev(gx) - 24, C.mut, 12);
       }
       dot(cx, elev(cx) - 10, 8, C.co, 16);
@@ -116,12 +116,12 @@ export function makeExplainers(
             0.05,
             Math.min(1, w - slope(x) * 0.0028 - 0.0004 + 0.0012),
           );
-        box(600, 40, 160, 14, "#26303c", null, 7);
+        box(600, 40, 160, 14, "#3a2c23", null, 7);
         box(600, 40, 160 * w, 14, w < 0.25 ? C.co : C.te, null, 7);
         tx("energy reserve", 600, 74, C.mut, 13, "left");
       }
       if (s === 3 && f > 0.5) {
-        box(300, 40, 240, 54, "#2a1a16", C.co, 12);
+        box(300, 40, 240, 54, "#3d1a0c", C.co, 12);
         tx("6.1% faster than constant pace", 420, 73, C.ink, 15);
       }
     },
@@ -206,7 +206,7 @@ export function makeExplainers(
           Y = (v) => 360 - ((v - lo) / (hi - lo)) * 270,
           n = Math.max(2, Math.floor(M * k));
         [
-          [B, "#5a6676"],
+          [B, "#7d6a5d"],
           [A, C.co],
         ].forEach(([S, c]) => {
           ex.strokeStyle = c;
@@ -284,8 +284,8 @@ export function makeExplainers(
     renoscope(t, s, f) {
       const L = [
         ["Raw sources", "#8a6a4a", 60],
-        ["Cleaned · Parquet", "#9aa6b4", 150],
-        ["Aggregated", "#f2c14e", 240],
+        ["Cleaned · Parquet", "#d9c7b8", 150],
+        ["Aggregated", "#ffc21a", 240],
       ];
       const src = ["Sales", "Towns", "Amenities", "Stations", "Risks"];
       src.forEach((n, i) => {
@@ -294,7 +294,7 @@ export function makeExplainers(
       });
       L.forEach(([n, c, y], i) => {
         const on = s >= i;
-        box(190, y, 170, 64, on ? "#141c26" : C.pan, on ? c : C.ln, 10);
+        box(190, y, 170, 64, on ? "#241b16" : C.pan, on ? c : C.ln, 10);
         tx(n, 275, y + 38, on ? C.ink : C.mut, 14);
         if (i < s + 1 && i > 0) {
           const p = (t * 0.8) % 1;
@@ -324,9 +324,9 @@ export function makeExplainers(
           const on = s >= 2;
           ex.fillStyle = on
             ? v > 0.62
-              ? "rgba(242,193,78," + (0.4 + v * 0.5) + ")"
-              : "rgba(95,211,196," + (0.15 + v * 0.5) + ")"
-            : "#232c37";
+              ? "rgba(255,194,26," + (0.4 + v * 0.5) + ")"
+              : "rgba(255,220,176," + (0.15 + v * 0.5) + ")"
+            : "#33271f";
           ex.beginPath();
           ex.arc(x, y, 5, 0, 7);
           ex.fill();
@@ -338,7 +338,7 @@ export function makeExplainers(
         dot(px, py + b, 8, C.co, 16);
         const a = ease(Math.min(1, f * 3));
         ex.globalAlpha = a;
-        box(px - 90, py - 112, 210, 84, "#121821", "#3a4452", 10);
+        box(px - 90, py - 112, 210, 84, "#1d1511", "#57463a", 10);
         tx("12 rue des Lilas", px - 76, py - 86, C.ink, 14, "left");
         tx(
           "Sales nearby · services · risks",
@@ -352,7 +352,7 @@ export function makeExplainers(
       }
     },
     "agent-buddy"(t, s, f) {
-      box(0, 0, 800, 40, "#05070a");
+      box(0, 0, 800, 40, "#070504");
       tx("Activities", 22, 26, C.mut, 14, "left");
       tx("Thu 14:32", 560, 26, C.ink, 14);
       const st = ["working", "needs you", "done", "error"],
@@ -361,25 +361,25 @@ export function makeExplainers(
         const bx = 360 + i * 44,
           on = s >= 2,
           k = on ? (s - 2 + i) % 4 : 0,
-          c = on ? sc[k] : "#3a4452",
+          c = on ? sc[k] : "#57463a",
           bob = k === 0 && on ? Math.sin(t * 8 + i) * 1.5 : 0;
         box(
           bx - 18,
           5,
           36,
           30,
-          s === 3 && i === 0 ? "#1c2530" : "#0b0e13",
+          s === 3 && i === 0 ? "#2a1f19" : "#120d0a",
           null,
           15,
         );
         box(bx - 10, 10 + bob, 20, 18, c, null, 5);
-        ex.fillStyle = "#0b0e13";
+        ex.fillStyle = "#120d0a";
         if (on && k === 3) {
-          tx("×", bx - 4, 24 + bob, "#0b0e13", 11);
-          tx("×", bx + 4, 24 + bob, "#0b0e13", 11);
+          tx("×", bx - 4, 24 + bob, "#120d0a", 11);
+          tx("×", bx + 4, 24 + bob, "#120d0a", 11);
         } else if (on && k === 2) {
-          tx("^", bx - 4, 25 + bob, "#0b0e13", 12);
-          tx("^", bx + 4, 25 + bob, "#0b0e13", 12);
+          tx("^", bx - 4, 25 + bob, "#120d0a", 12);
+          tx("^", bx + 4, 25 + bob, "#120d0a", 12);
         } else {
           const bl = Math.sin(t * 3 + i) > 0.95 ? 1 : 4;
           ex.fillRect(bx - 6, 17 + bob, 3, bl);
@@ -399,7 +399,7 @@ export function makeExplainers(
             wy + 40 + j * 20,
             ww,
             8,
-            j % 2 ? "#26303c" : "#2f3b4a",
+            j % 2 ? "#3a2c23" : "#463529",
             null,
             4,
           );
@@ -407,21 +407,21 @@ export function makeExplainers(
         if (s >= 1) {
           const p = (t * 0.7 + i * 0.33) % 1;
           dot(lerp(wx + 100, bx, p), lerp(wy, 36, p), 4, sc[on ? k : 0], 10);
-          line(wx + 100, wy, bx, 38, "rgba(95,211,196,.12)", 2, [4, 6]);
+          line(wx + 100, wy, bx, 38, "rgba(255,220,176,.12)", 2, [4, 6]);
         }
         if (s >= 2) tx(st[k], wx + 186, wy + 24, sc[k], 13, "right");
       }
       if (s === 3) {
         const a = ease(cl(f * 3));
         ex.globalAlpha = a;
-        box(300, 52, 240, 150, "#121821", "#3a4452", 12);
+        box(300, 52, 240, 150, "#1d1511", "#57463a", 12);
         tx("Session 1", 318, 80, C.ink, 15, "left");
         tx("Context 42k tokens", 318, 106, C.mut, 13, "left");
         tx("5-hour limit", 318, 134, C.mut, 13, "left");
-        box(318, 142, 204, 8, "#26303c", null, 4);
+        box(318, 142, 204, 8, "#3a2c23", null, 4);
         box(318, 142, 204 * 0.35, 8, C.te, null, 4);
         tx("Weekly limit", 318, 170, C.mut, 13, "left");
-        box(318, 178, 204, 8, "#26303c", null, 4);
+        box(318, 178, 204, 8, "#3a2c23", null, 4);
         box(318, 178, 204 * 0.6, 8, C.am, null, 4);
         ex.globalAlpha = 1;
         ex.fillStyle = C.ink;
@@ -452,14 +452,14 @@ export function makeExplainers(
           90,
           120,
           80,
-          on ? "#14232a" : C.pan,
+          on ? "#3a2a14" : C.pan,
           done ? C.te : on ? C.co : C.ln,
           12,
         );
         tx(n, x + 60, 124, C.ink, 16);
         tx(sub[i], x + 60, 148, C.mut, 13);
         if (done)
-          dot(x + 108, 92, 9, C.te), tx("✓", x + 108, 97, "#0b0e13", 12);
+          dot(x + 108, 92, 9, C.te), tx("✓", x + 108, 97, "#120d0a", 12);
       });
       dot(px, 130, 7, C.co, 16);
       if (s >= 2) {
@@ -496,7 +496,7 @@ export function makeExplainers(
         });
       }
       if (s >= 4) {
-        box(380, 380, 90, 34, "#2a1a16", C.co, 17);
+        box(380, 380, 90, 34, "#3d1a0c", C.co, 17);
         tx("Keycloak", 425, 402, C.ink, 13);
         for (let i = 0; i < 4; i++) {
           const p = (t * 0.6 + i / 4) % 1;
@@ -610,7 +610,7 @@ export function makeExplainers(
       });
       S.forEach((q) => {
         const on = (q === a && k < 0.5) || (q === b && k >= 0.5);
-        dot(q.x, q.y, 44, on ? "#14232a" : C.pan);
+        dot(q.x, q.y, 44, on ? "#3a2a14" : C.pan);
         ex.strokeStyle = on ? C.te : C.ln;
         ex.lineWidth = 2;
         ex.beginPath();
@@ -640,20 +640,20 @@ export function makeExplainers(
         box(520, 300, 240, 110, C.pan, s === 3 ? C.te : C.ln, 10);
         tx("Simcenter Studio diagram", 640, 326, C.mut, 13);
         const nm = (k < 0.5 ? a : b).n;
-        box(580, 340, 120, 48, "#14232a", C.te, 24);
+        box(580, 340, 120, 48, "#3a2a14", C.te, 24);
         tx(nm, 640, 370, C.ink, 15);
       }
     },
     "nutrition-app"(t, s, f) {
-      box(250, 20, 200, 410, "#0a0d12", "#3a4452", 28);
-      box(262, 32, 176, 386, "#111821", null, 20);
+      box(250, 20, 200, 410, "#0c0807", "#57463a", 28);
+      box(262, 32, 176, 386, "#1a130f", null, 20);
       tx("Today", 350, 66, C.ink, 16);
       const rings = [
         [310, 130, C.co, "Workout", s >= 3 ? 0.8 : 0.3],
         [390, 130, C.te, "Meals", s >= 3 ? 0.65 : 0.2],
       ];
       rings.forEach(([x, y, c, n, v]) => {
-        ex.strokeStyle = "#26303c";
+        ex.strokeStyle = "#3a2c23";
         ex.lineWidth = 8;
         ex.beginPath();
         ex.arc(x, y, 28, 0, 7);
@@ -679,7 +679,7 @@ export function makeExplainers(
       meals.forEach((m, i) => {
         const k = s >= 3 ? 1 : s === 2 ? cl(f * 4 - i) : 0;
         ex.globalAlpha = k;
-        box(276, 210 + i * 48, 148, 38, "#18212c", null, 8);
+        box(276, 210 + i * 48, 148, 38, "#2a1f19", null, 8);
         tx(m, 286, 234 + i * 48, C.ink, 12, "left");
         ex.globalAlpha = 1;
       });
@@ -710,16 +710,16 @@ export function makeExplainers(
       }
     },
     "rescue-robot"(t, s, f) {
-      box(30, 20, 740, 410, "#0f151c", C.ln, 12);
+      box(30, 20, 740, 410, "#17110d", C.ln, 12);
       const O = [
         [200, 80, 60, 180],
         [360, 240, 180, 50],
         [560, 70, 50, 150],
         [470, 330, 40, 90],
       ];
-      O.forEach((o) => box(o[0], o[1], o[2], o[3], "#232c38", null, 6));
+      O.forEach((o) => box(o[0], o[1], o[2], o[3], "#33271f", null, 6));
       const goal = [700, 80];
-      dot(goal[0], goal[1], 14 + 3 * Math.sin(t * 4), "rgba(255,107,74,.25)");
+      dot(goal[0], goal[1], 14 + 3 * Math.sin(t * 4), "rgba(255,90,31,.25)");
       dot(goal[0], goal[1], 8, C.co, 14);
       tx("target", goal[0], goal[1] + 30, C.mut, 13);
       const W = [
@@ -754,7 +754,7 @@ export function makeExplainers(
         x = W[i + 1][0];
         y = W[i + 1][1];
       }
-      ex.strokeStyle = "rgba(95,211,196,.35)";
+      ex.strokeStyle = "rgba(255,220,176,.35)";
       ex.lineWidth = 2;
       ex.setLineDash([4, 6]);
       ex.beginPath();
@@ -768,14 +768,14 @@ export function makeExplainers(
       ex.stroke();
       ex.setLineDash([]);
       if (s >= 1) {
-        ex.fillStyle = "rgba(95,211,196,.14)";
+        ex.fillStyle = "rgba(255,220,176,.14)";
         ex.beginPath();
         ex.moveTo(x, y);
         ex.arc(x, y, 90, ang - 0.45, ang + 0.45);
         ex.closePath();
         ex.fill();
         const r = (t * 120) % 90;
-        ex.strokeStyle = "rgba(95,211,196,.5)";
+        ex.strokeStyle = "rgba(255,220,176,.5)";
         ex.beginPath();
         ex.arc(x, y, r, ang - 0.45, ang + 0.45);
         ex.stroke();
@@ -785,8 +785,8 @@ export function makeExplainers(
       ex.rotate(ang);
       const a = s === 0 ? ease(cl(f * 1.5)) : 1;
       const parts = [
-        [-22, -20, 44, 9, "#3a4452"],
-        [-22, 11, 44, 9, "#3a4452"],
+        [-22, -20, 44, 9, "#57463a"],
+        [-22, 11, 44, 9, "#57463a"],
         [-16, -12, 32, 24, C.te],
         [10, -6, 8, 12, C.ink],
       ];
@@ -810,4 +810,4 @@ export function makeExplainers(
   };
 }
 
-export const EXPLAINER_BG = "#0d1218";
+export const EXPLAINER_BG = "#120d0a";

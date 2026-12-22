@@ -31,6 +31,7 @@ export default function Results({
                 </>
               )}
             </figcaption>
+            <p className="big">{r.rows[r.rows.length - 1].text}</p>
             {r.rows.map((row, i) => (
               <div key={row.label} className="row">
                 <span className="rlab">{row.label}</span>
