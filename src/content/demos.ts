@@ -22,11 +22,9 @@ export const DEMOS: Record<string, Demo> = {
     },
     chapters: [
       { at: 0, label: { en: "The idea", fr: "L'idée" } },
-      { at: 12, label: { en: "On GNOME", fr: "Sur GNOME" } },
-      { at: 15, label: { en: "Hover for details", fr: "Survoler" } },
-      { at: 20, label: { en: "One needs you", fr: "Besoin de vous" } },
-      { at: 26.8, label: { en: "An error", fr: "Une erreur" } },
-      { at: 30.6, label: { en: "Done", fr: "Terminé" } },
+      { at: 3.9, label: { en: "One needs you", fr: "Besoin de vous" } },
+      { at: 9.3, label: { en: "An error", fr: "Une erreur" } },
+      { at: 13, label: { en: "Done", fr: "Terminé" } },
     ],
   },
   "finance-assistant": {
