@@ -35,11 +35,13 @@ Next.js (App Router; static pages plus two API routes), React, TypeScript, Three
 | `src/content/scenes.ts` | Name, colour and file of each scene |
 | `src/content/showcase.ts` | Which scene stands for which project, concept or tool |
 | `public/scenes/` | One still per scene, shown until it runs live and under reduced motion |
-| `src/lib/explainers.ts` | The nine project animations (canvas) |
+| `src/lib/explainers.ts` | The eleven project animations (canvas) |
 | `src/components/` | Page sections |
 | `src/app/` | Routes, metadata, sitemap, share images |
 
-To add a project: add it to `PROJECTS` in `site.ts`, its French text in `i18n.ts`, an icon in `Icon.tsx`, and an animation in `explainers.ts`. Give it a scene in `showcase.ts`; the hero has room for nine.
+To add a project: add it to `PROJECTS` in `site.ts`, its French text in `i18n.ts`, an icon in `Icon.tsx`, and an animation in `explainers.ts`. Give it a scene in `showcase.ts`; the hero has room for eleven (`SLOTS` in `networkScene.ts`). The order of `PROJECTS` is the order on the page.
+
+Demo videos live in `public/demos/`, with their chapters in `src/content/demos.ts`. They are recorded from the real apps with the scripts in `../demos`.
 
 ## The assistant
 

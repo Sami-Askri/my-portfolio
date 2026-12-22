@@ -8,7 +8,9 @@ const mail = `[${PERSON.email}](mailto:${PERSON.email})`;
 const ALIASES: Record<string, RegExp> = {
   "agent-buddy": /buddy|claude code|gnome/,
   "rl-cyclist": /cycl|bike|v[ée]lo|pacing/,
-  "rl-trading": /trad|sharpe|bourse|crypto/,
+  "finance-assistant": /financ|binance|telegram|bank|banque|invest|crypto/,
+  scalpaca: /scalpaca|backtest/,
+  "rl-trading": /trad|sharpe|bourse/,
   devsecops: /devops|devsecops|ci\/?cd|docker|keycloak|pompier|firefight/,
   renoscope: /renoscope|datathon|spark|real estate|immobili/,
   mbse: /mbse|sysml/,
@@ -40,8 +42,8 @@ const ANSWERS: { re: RegExp; en: string; fr: string }[] = [
   },
   {
     re: /\b(ai|ia|agents?|rl|llm|machine learning|claude|reinforcement|renforcement)\b/,
-    en: "Three projects are about agents: [Agent Buddy](/projects/agent-buddy), a live companion for Claude Code sessions, a [cyclist that learns pacing](/projects/rl-cyclist), and research into [why RL trading agents struggle](/projects/rl-trading).",
-    fr: "Trois projets portent sur les agents : [Agent Buddy](/projects/agent-buddy), un compagnon pour les sessions Claude Code, un [cycliste qui apprend à gérer son allure](/projects/rl-cyclist), et une recherche sur [les limites des agents de trading par RL](/projects/rl-trading).",
+    en: "Four projects are about agents: [Agent Buddy](/projects/agent-buddy), a live companion for Claude Code sessions, a [finance assistant](/projects/finance-assistant) on Telegram, a [cyclist that learns pacing](/projects/rl-cyclist), and research into [why RL trading agents struggle](/projects/rl-trading).",
+    fr: "Quatre projets portent sur les agents : [Agent Buddy](/projects/agent-buddy), un compagnon pour les sessions Claude Code, un [assistant de finances](/projects/finance-assistant) sur Telegram, un [cycliste qui apprend à gérer son allure](/projects/rl-cyclist), et une recherche sur [les limites des agents de trading par RL](/projects/rl-trading).",
   },
   {
     re: /stack|tech|tools?|outils?|languages?|langages?|python|react|typescript|c\+\+/,

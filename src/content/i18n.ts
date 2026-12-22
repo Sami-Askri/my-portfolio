@@ -1,14 +1,7 @@
 // English is the source of truth (site.ts). French overrides only the text;
 // ids, tech, icons, domains and result values stay shared.
 
-import {
-  DOMAINS,
-  GROUPS,
-  type GroupKey,
-  PROJECTS,
-  type Project,
-  STACK,
-} from "./site";
+import { DOMAINS, PROJECTS, type Project, STACK } from "./site";
 
 export type Locale = "en" | "fr";
 export const LOCALES: Locale[] = ["en", "fr"];
@@ -28,7 +21,7 @@ const FR_PROJECTS: Record<string, ProjectText> = {
   "agent-buddy": {
     short: "Agent Buddy",
     name: "Agent Buddy",
-    ctx: "Projet personnel · 2026",
+    ctx: "Projet personnel · décembre 2026",
     line: "Un compagnon en direct pour chaque session Claude Code",
     desc: "Quand on fait tourner plusieurs sessions Claude Code, on passe son temps à vérifier laquelle attend une réponse. Agent Buddy place un petit personnage animé par session dans la barre supérieure de GNOME : il travaille quand l'agent travaille, fait signe quand il a besoin de vous et fête la fin de la tâche. Survolez un personnage pour voir son contexte et ses limites d'utilisation ; cliquez pour ouvrir directement la session.",
     steps: [
@@ -39,10 +32,38 @@ const FR_PROJECTS: Record<string, ProjectText> = {
     ],
     note: "Publication sur GitHub prochainement.",
   },
+  "finance-assistant": {
+    short: "Assistant finances",
+    name: "Assistant de finances personnelles",
+    ctx: "Projet personnel · novembre 2026",
+    line: "Un agent sur Telegram qui fait le point sur mes comptes, à la demande ou à heure fixe",
+    desc: "Je voulais demander « où en sont mes comptes ? » et avoir une réponse claire. Cet agent privé sur Telegram lit mes soldes bancaires via l'open banking et mes cryptos sur une plateforme d'échange, résume la situation et exécute des tâches planifiées, comme un bilan du lundi avec les actus du marché. Il ne peut que lire : mon serveur MCP n'a aucun outil pour passer un ordre ou déplacer de l'argent, chaque tâche planifiée demande une confirmation, et l'historique stocké est chiffré. Si une banque ne répond pas, il le dit au lieu de deviner.",
+    steps: [
+      "Une question dans une conversation Telegram privée",
+      "L'agent appelle des outils en lecture seule via MCP",
+      "Les tâches planifiées attendent une confirmation",
+      "Le bilan arrive tout seul",
+    ],
+    note: "Privé : il tourne sur ma machine, pour mes propres comptes. La démo utilise des montants d'exemple.",
+  },
+  scalpaca: {
+    short: "Scalpaca",
+    name: "Scalpaca",
+    ctx: "Projet personnel · septembre 2026",
+    line: "Un espace de travail qui teste les règles de trading avant qu'on y croie",
+    desc: "Un espace de trading local pour tester des règles explicites sur de vraies bougies de courtier. On choisit une stratégie, on fixe les coûts, on la lance sur des données figées, puis on ouvre n'importe quel trade sur le graphique pour comprendre pourquoi il a eu lieu. Les derniers 20 % des données restent verrouillés pour m'empêcher d'optimiser dessus. Dans la démo, une règle de suivi de tendance sur l'or perd 4,96 fois son risque en 42 trades, et l'application le dit. C'est le but : éliminer tôt les mauvaises idées.",
+    steps: [
+      "Les bougies du courtier sont figées",
+      "La règle est rejouée bougie par bougie, coûts compris",
+      "Les résultats affichent leur incertitude",
+      "Chaque trade s'ouvre sur le graphique",
+    ],
+    note: "Tout est simulé. L'application n'envoie jamais d'ordre.",
+  },
   "rl-cyclist": {
     short: "Allure RL",
     name: "Gérer l'allure d'un cycliste par RL",
-    ctx: "CPE Lyon · projet IA et RL",
+    ctx: "CPE Lyon · décembre 2026",
     line: "Un agent qui apprend quand accélérer et quand économiser son énergie",
     desc: "Un contre-la-montre en solo est un problème de gestion d'effort : trop fort, on explose ; trop doux, on perd du temps. J'ai codé le simulateur de cyclisme de zéro (côtes, vent, réserve d'énergie qui s'épuise) sous forme d'environnement Gymnasium, puis entraîné des agents DQN et PPO avec Stable-Baselines3 pour choisir un niveau de puissance parmi 7 tous les 10 mètres. Une recherche d'hyperparamètres de 20 essais sur WandB a trouvé des réglages PPO qui terminent 6,1 % plus vite qu'une allure constante sur 50 parcours jamais vus.",
     steps: [
@@ -97,7 +118,7 @@ const FR_PROJECTS: Record<string, ProjectText> = {
   renoscope: {
     short: "RenoScope",
     name: "RenoScope",
-    ctx: "CPE Lyon · datathon en équipe",
+    ctx: "Datathon CPE Lyon, équipe de quatre · novembre 2026",
     line: "Où acheter un appartement à rénover en France",
     desc: "Une application de datathon pour repérer les communes françaises où acheter un appartement à rénover a du sens, puis étudier un projet à une adresse précise. J'ai construit la couche de nettoyage des données (ventes immobilières, communes, équipements, gares, risques) dans un pipeline bronze, silver et gold, et mis en place le frontend avec des graphiques et une carte interactive de la France.",
     steps: [
@@ -110,7 +131,7 @@ const FR_PROJECTS: Record<string, ProjectText> = {
   mbse: {
     short: "Outils de modélisation",
     name: "Outils de modélisation système",
-    ctx: "Siemens Industry Software · alternance",
+    ctx: "Siemens Industry Software · alternance depuis 2024",
     line: "L'ingénierie système basée sur les modèles chez Siemens",
     desc: "Dans les grands groupes industriels, les ingénieurs conçoivent des systèmes complexes sous forme de modèles plutôt que de documents. En alternance comme ingénieur logiciel sur les outils d'ingénierie système basée sur les modèles (MBSE) de Siemens, j'étends leurs capacités de modélisation autour de SysML v2 en C++ et en Python, et j'améliore leur intégration avec le reste de la chaîne d'outils d'ingénierie.",
     steps: [
@@ -123,7 +144,7 @@ const FR_PROJECTS: Record<string, ProjectText> = {
   "state-machine": {
     short: "Simulateur d'états",
     name: "Simulateur de machines à états en direct",
-    ctx: "Siemens Industry Software · alternance",
+    ctx: "Siemens Industry Software · alternance depuis 2024",
     line: "Exécuter une machine à états et voir le diagramme réagir",
     desc: "Les ingénieurs modélisent des comportements sous forme de machines à états, mais ne peuvent pas facilement les voir s'exécuter. J'ai développé un simulateur en Python au-dessus d'un moteur C++ interne qui exécute des transitions complexes, et complété le flux pour que chaque changement d'état anime le diagramme en direct dans Simcenter Studio.",
     steps: [
@@ -169,24 +190,6 @@ const FR_DOMAINS = [
   "Mobile et embarqué",
 ] as const;
 
-const FR_GROUPS: Record<GroupKey, { title: string; intro: string }> = {
-  agents: {
-    title: "Agents et apprentissage par renforcement",
-    intro:
-      "Des outils pour travailler avec des agents IA, et des agents testés face aux stratégies simples qu'ils doivent battre.",
-  },
-  siemens: {
-    title: "Chez Siemens",
-    intro:
-      "Ingénierie logicielle en alternance sur des outils industriels d'ingénierie système basée sur les modèles.",
-  },
-  delivery: {
-    title: "Livraison, données et applications",
-    intro:
-      "Pipelines, produits de données et applications réalisés à CPE Lyon.",
-  },
-};
-
 const FR_STACK: Record<string, string> = {
   "AI & agents": "IA et agents",
   "Frontend & apps": "Frontend et applications",
@@ -222,8 +225,6 @@ export const getProject = (l: Locale, id: string) =>
   getProjects(l).find((p) => p.id === id);
 export const getDomains = (l: Locale): readonly string[] =>
   l === "fr" ? FR_DOMAINS : DOMAINS;
-export const getGroups = (l: Locale) =>
-  l === "fr" ? GROUPS.map((g) => ({ ...g, ...FR_GROUPS[g.key] })) : GROUPS;
 export const getStack = (l: Locale) =>
   l === "fr"
     ? STACK.map((g) => ({ ...g, label: FR_STACK[g.name] ?? g.name }))
@@ -272,8 +273,8 @@ export const UI = {
       ],
     },
     work: {
-      h2: "Nine projects",
-      lead: "Open one to watch how it works.",
+      h2: "Eleven projects",
+      lead: "Newest and most important first. Press play next to a name to see the real thing running.",
     },
     tour: {
       h2: "What goes into an agent",
@@ -310,6 +311,10 @@ export const UI = {
       play: "Play",
       anim: "Animation of how it works:",
       joiner: ", then ",
+      demo: "Watch the demo",
+      demoOf: "Watch the demo:",
+      close: "Close",
+      open: "Open the project",
     },
   },
   fr: {
@@ -354,8 +359,8 @@ export const UI = {
       ],
     },
     work: {
-      h2: "Neuf projets",
-      lead: "Ouvrez-en un pour voir comment il fonctionne.",
+      h2: "Onze projets",
+      lead: "Les plus récents et les plus importants d'abord. Le bouton lecture à côté d'un nom montre le projet en vrai.",
     },
     tour: {
       h2: "Ce qu'il y a dans un agent",
@@ -392,6 +397,10 @@ export const UI = {
       play: "Lecture",
       anim: "Animation du fonctionnement :",
       joiner: ", puis ",
+      demo: "Voir la démo",
+      demoOf: "Voir la démo :",
+      close: "Fermer",
+      open: "Ouvrir le projet",
     },
   },
 } as const;

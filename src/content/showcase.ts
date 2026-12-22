@@ -4,6 +4,8 @@ import type { SceneId } from "./scenes";
 
 export const PROJECT_SCENE: Record<string, SceneId> = {
   "agent-buddy": "p-agent-buddy",
+  "finance-assistant": "hologram",
+  scalpaca: "signal-ribbons",
   "rl-cyclist": "p-rl-cyclist",
   devsecops: "p-devsecops",
   "rl-trading": "p-rl-trading",

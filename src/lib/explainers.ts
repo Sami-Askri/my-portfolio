@@ -66,6 +66,189 @@ export function makeExplainers(
     cl = (x) => Math.max(0, Math.min(1, x)),
     ease = (x) => x * x * (3 - 2 * x);
   return {
+    "finance-assistant"(t, s, f) {
+      // Chat on the left, the read-only server in the middle, sources on the right.
+      box(40, 50, 270, 350, C.pan, C.ln, 18);
+      const say = (y, w, me, on, h = 30) =>
+        box(
+          me ? 296 - w : 54,
+          y,
+          w,
+          h,
+          on ? (me ? C.co : "#3a2c23") : "#2a201a",
+          null,
+          9,
+        );
+      say(70, 150, true, true);
+      if (s >= 1) {
+        say(112, 200, false, true, 62);
+        [0, 1, 2].forEach((i) =>
+          box(68, 124 + i * 16, 130 - i * 26, 6, C.mut, null, 3),
+        );
+      }
+      if (s >= 2) {
+        say(190, 176, true, true);
+        box(54, 232, 200, 56, "#3a2c23", null, 9);
+        const ok = s > 2 || f > 0.55;
+        box(66, 246, 84, 28, ok ? C.co : "#4a382d", null, 6);
+        box(158, 246, 84, 28, "#4a382d", null, 6);
+        tx("\u2713", 108, 266, ok ? C.bg : C.mut, 16);
+        tx("\u00d7", 200, 266, C.mut, 16);
+      }
+      if (s >= 3) {
+        const k = ease(cl(f * 2));
+        say(304 + (1 - k) * 30, 220, false, true, 78);
+        [20, 44, 32, 58, 50, 66].forEach((h, i) =>
+          box(
+            72 + i * 30,
+            372 + (1 - k) * 30 - h * 0.8 * k,
+            18,
+            h * 0.8 * k,
+            i === 5 ? C.co : C.te,
+            null,
+            2,
+          ),
+        );
+      }
+      const live = s === 1 || s === 3;
+      box(400, 170, 130, 110, C.pan, live ? C.co : C.ln, 14);
+      tx("MCP", 465, 222, C.ink, 22);
+      tx("read only", 465, 248, C.mut, 14);
+      [
+        ["Banks", 90],
+        ["Crypto", 200],
+        ["News", 310],
+      ].forEach(([n, y], i) => {
+        const on = s === 3 || (s === 1 && i < 2);
+        line(530, 225, 620, y + 28, on ? C.co : C.ln, 2);
+        box(620, y, 140, 56, C.pan, on ? C.te : C.ln, 10);
+        tx(n, 690, y + 34, on ? C.ink : C.mut, 16);
+        if (on) {
+          const p = (t * 0.7 + i * 0.3) % 1;
+          dot(lerp(620, 530, p), lerp(y + 28, 225, p), 5, C.te, 8);
+        }
+      });
+      line(310, 225, 400, 225, live ? C.co : C.ln, 2);
+      if (live) dot(lerp(400, 310, (t * 0.9) % 1), 225, 5, C.co, 8);
+      if (s >= 2) {
+        const cy = 345,
+          a = t * (s === 2 ? 1 : 5);
+        ex.strokeStyle = C.te;
+        ex.lineWidth = 3;
+        ex.beginPath();
+        ex.arc(465, cy, 30, 0, 7);
+        ex.stroke();
+        line(465, cy, 465 + 20 * Math.sin(a), cy - 20 * Math.cos(a), C.co, 3);
+        line(
+          465,
+          cy,
+          465 + 12 * Math.sin(a / 12),
+          cy - 12 * Math.cos(a / 12),
+          C.ink,
+          3,
+        );
+      }
+    },
+    scalpaca(t, s, f) {
+      const N = 44,
+        X = 60,
+        W = 15.4;
+      const p = (i) =>
+        210 + 46 * Math.sin(i / 5) + 22 * Math.sin(i / 1.9 + 1) + i * 0.9;
+      const lock = Math.floor(N * 0.8);
+      const seen =
+        s === 0 ? lerp(0, N, cl(f * 1.4)) : s === 1 ? lerp(4, lock, f) : lock;
+      for (let i = 0; i < N; i++) {
+        if (s === 0 && i > seen) break;
+        const o = p(i),
+          c = p(i + 1),
+          up = c < o,
+          locked = i >= lock;
+        const al = locked ? 0.25 : s === 0 || i <= seen ? 1 : 0.3;
+        ex.globalAlpha = al;
+        const x = X + i * W;
+        line(
+          x + 5,
+          Math.min(o, c) - 9,
+          x + 5,
+          Math.max(o, c) + 9,
+          up ? C.te : C.co,
+          1.5,
+        );
+        box(
+          x,
+          Math.min(o, c),
+          10,
+          Math.max(4, Math.abs(c - o)),
+          up ? C.te : C.co,
+          null,
+          1,
+        );
+        ex.globalAlpha = 1;
+      }
+      const lx = X + lock * W - 4;
+      line(lx, 80, lx, 330, C.mut, 1.5, [5, 6]);
+      tx("locked", lx + 70, 74, C.mut, 14);
+      const T = [
+        [7, -1],
+        [13, 1],
+        [19, -1],
+        [24, -1],
+        [30, 1],
+      ];
+      T.forEach(([i, r]) => {
+        if (s < 1 || i > seen || (s >= 3 && i !== 19)) return;
+        const x = X + i * W + 5;
+        ex.fillStyle = r > 0 ? C.te : C.co;
+        ex.beginPath();
+        ex.moveTo(x, p(i) - 30);
+        ex.lineTo(x - 7, p(i) - 44);
+        ex.lineTo(x + 7, p(i) - 44);
+        ex.fill();
+      });
+      if (s === 1) line(X + seen * W + 5, 80, X + seen * W + 5, 330, C.am, 2);
+      if (s >= 2) {
+        const k = s === 2 ? ease(cl(f * 1.6)) : 1;
+        const eq = [0, -10, 6, -6, -18, -30, -16, -34];
+        ex.fillStyle = "rgba(255,90,31,.16)";
+        ex.beginPath();
+        eq.forEach((v, i) => ex.lineTo(60 + i * 76 * k, 382 - v - 4 - i * 2));
+        [...eq].reverse().forEach((v, j) => {
+          const i = eq.length - 1 - j;
+          ex.lineTo(60 + i * 76 * k, 382 - v + 4 + i * 2);
+        });
+        ex.fill();
+        eq.slice(1).forEach((v, i) =>
+          line(
+            60 + i * 76 * k,
+            382 - eq[i],
+            60 + (i + 1) * 76 * k,
+            382 - v,
+            C.co,
+            2.5,
+          ),
+        );
+        tx("−4.96 R", 700, 400, C.ink, 22);
+      }
+      if (s >= 3) {
+        const i = 19,
+          x = X + i * W + 5,
+          k = ease(cl(f * 2));
+        ex.strokeStyle = C.am;
+        ex.lineWidth = 2;
+        ex.beginPath();
+        ex.arc(x, p(i), 34 * k, 0, 7);
+        ex.stroke();
+        [
+          ["target", -62, C.te],
+          ["entry", 0, C.ink],
+          ["stop", 44, C.co],
+        ].forEach(([n, d, c]) => {
+          line(x, p(i) + d * k, x + 150 * k, p(i) + d * k, c, 1.5, [6, 5]);
+          tx(n, x + 158, p(i) + d * k + 5, c, 14, "left");
+        });
+      }
+    },
     "rl-cyclist"(t, s, f) {
       const X0 = 40,
         X1 = 760,

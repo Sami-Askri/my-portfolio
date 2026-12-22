@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import Demo from "@/components/Demo";
 import Explainer from "@/components/Explainer";
 import Results from "@/components/Results";
 import Scene from "@/components/Scene";
+import { DEMOS } from "@/content/demos";
 import { base, getProjects, getStack, type Locale, UI } from "@/content/i18n";
 import { inkOn, SCENES } from "@/content/scenes";
 import { PROJECT_SCENE } from "@/content/showcase";
@@ -40,6 +42,7 @@ export default function ProjectView({
           <h1>{p.name}</h1>
           <p className="line">{p.line}.</p>
           <p className="ctx">{p.ctx}</p>
+          {DEMOS[p.id] && <Demo id={p.id} name={p.name} locale={locale} />}
         </div>
         <Scene id={PROJECT_SCENE[p.id]} eager />
       </header>

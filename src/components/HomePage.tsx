@@ -6,14 +6,7 @@ import NetworkHero from "@/components/NetworkHero";
 import ProjectTile from "@/components/ProjectTile";
 import Results from "@/components/Results";
 import Scene from "@/components/Scene";
-import {
-  base,
-  getGroups,
-  getProjects,
-  getStack,
-  type Locale,
-  UI,
-} from "@/content/i18n";
+import { base, getProjects, getStack, type Locale, UI } from "@/content/i18n";
 import { inkOn, SCENES, type SceneId } from "@/content/scenes";
 import { NETS, STACK_SCENE, TOUR } from "@/content/showcase";
 import { PERSON } from "@/content/site";
@@ -40,25 +33,9 @@ export default function HomePage({ locale }: { locale: Locale }) {
             <p className="lead">{t.work.lead}</p>
           </div>
           <div className="wall">
-            {getGroups(locale).map((g) => {
-              const ps = projects.filter((p) => p.group === g.key);
-              return (
-                <div key={g.key} className={`wgroup g-${g.key}`}>
-                  <div className="ghead">
-                    <h3>{g.title}</h3>
-                    <p>{g.intro}</p>
-                  </div>
-                  {ps.map((p, i) => (
-                    <ProjectTile
-                      key={p.id}
-                      p={p}
-                      locale={locale}
-                      wide={i === 0 && ps.length > 2}
-                    />
-                  ))}
-                </div>
-              );
-            })}
+            {projects.map((p) => (
+              <ProjectTile key={p.id} p={p} locale={locale} />
+            ))}
           </div>
         </section>
 

@@ -16,6 +16,10 @@ const PATHS: Record<IconKey, string> = {
   bike: '<circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l4-7h5.5l3.5 7M9.5 9l3 7h-7M13 5.5h3l-1 3.5"/>',
   house:
     '<path d="M3 11l8-7 8 7"/><path d="M5 9.5V19h6"/><circle cx="16.5" cy="15.5" r="3"/><path d="M18.7 17.7L21 20"/>',
+  wallet:
+    '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h14V8H6.5"/><circle cx="16.5" cy="13.5" r="1.1"/>',
+  flask:
+    '<path d="M9.5 3h5M10.5 3v6L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L13.5 9V3"/><path d="M8 16l2.5-2 2 1.5L16 13"/>',
   robot:
     '<rect x="6" y="6" width="12" height="7" rx="1.5"/><path d="M9 6V4h6v2"/><rect x="3" y="14" width="18" height="6" rx="3"/><circle cx="7.5" cy="17" r="1"/><circle cx="12" cy="17" r="1"/><circle cx="16.5" cy="17" r="1"/>',
 };

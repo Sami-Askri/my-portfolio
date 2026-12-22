@@ -152,9 +152,9 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     DIM = new Color(0x3d3a38),
     EDG = new Color(0x1a1817),
     tmp = new Color();
-  const L = [5, 12, 18, 10, 1],
+  const L = [5, 12, 22, 10, 1],
     GAP = 3.5,
-    SLOTS = [0, 2, 4, 6, 8, 10, 12, 14, 16];
+    SLOTS = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
   const ng = keep(new SphereGeometry(0.13, 16, 12)),
     pg = keep(new SphereGeometry(0.3, 24, 16)),
     og = keep(new SphereGeometry(0.42, 24, 16));
@@ -361,7 +361,7 @@ export function createNetwork(o: NetworkOptions): (() => void) | null {
     wide = pns.map((b) => (b.lastElementChild as HTMLElement).offsetWidth);
     H.h = h;
     if (H.narrow) {
-      home.p.set(0, 0, w < 420 ? 36 : 32);
+      home.p.set(0, 0, w < 420 ? 41 : 35);
       grp.rotation.z = -Math.PI / 2;
       cam.setViewOffset(w, h, 0, h * 0.21, w, h);
     } else {

@@ -454,31 +454,19 @@ nav.top .lang {
 }
 
 /* ---------- project wall ---------- */
-.wgroup {
+.wall {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1px;
   background: var(--line);
   border-top: 1px solid var(--line);
 }
-.wgroup > * {
+.wall > * {
   grid-column: span 2;
 }
-.ghead {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
-  padding: var(--pad);
-  background: var(--bg);
-}
-.ghead h3 {
-  font-size: clamp(22px, 1.9vw, 28px);
-}
-.ghead p {
-  margin: 0;
-  font-weight: 420;
-  max-width: 34ch;
+/* The two leads get half the width each. */
+.wall > :nth-child(-n + 2) {
+  grid-column: span 3;
 }
 .tile {
   position: relative;
@@ -488,12 +476,6 @@ nav.top .lang {
   background: var(--sbg);
   color: var(--sink);
   overflow: hidden;
-}
-.tile.wide {
-  grid-column: span 4;
-}
-.g-agents .tile:not(.wide) {
-  grid-column: span 3;
 }
 .tile .scene {
   flex: 1;
@@ -512,9 +494,6 @@ nav.top .lang {
   font-size: clamp(20px, 1.5vw, 24px);
   line-height: 1.02;
 }
-.tile.wide h4 {
-  font-size: clamp(20px, 1.5vw, 24px);
-}
 .tcap h4 a {
   text-decoration: none;
 }
@@ -522,6 +501,189 @@ nav.top .lang {
   margin: 10px 0 0;
   font-weight: 420;
   max-width: 44ch;
+}
+.tcap .when {
+  margin-top: 14px;
+  font-size: 15px;
+  opacity: 0.62;
+}
+
+/* ---------- demo button and pop-up ---------- */
+.demo-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 560;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--co);
+  border-radius: 4px;
+  padding: 12px 18px;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.pcopy .demo-b {
+  align-self: flex-start;
+  margin: 26px 0 auto;
+}
+.pcopy .ctx:has(+ .demo-b) {
+  margin-bottom: 0;
+}
+.demo-b svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+.demo-b:hover {
+  background: var(--co);
+  color: #0a0a0a;
+}
+/* Sits beside the name, above the link that covers the whole tile. */
+.demo-b.icon {
+  position: relative;
+  z-index: 2;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 10px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--co);
+  vertical-align: middle;
+}
+.demo-b.icon svg {
+  width: 11px;
+  height: 11px;
+  margin-left: 2px;
+}
+.demo-b.icon::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.demo-b.icon:hover {
+  color: #0a0a0a;
+}
+.demo {
+  width: min(1120px, 94vw, calc((100dvh - 210px) * 1.6));
+  max-width: none;
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: #121110;
+  border: 1px solid var(--line2);
+  border-radius: 8px;
+}
+.demo::backdrop {
+  background: rgb(0 0 0 / 0.78);
+}
+.demo[open] {
+  animation: demo-in 0.22s ease-out;
+}
+@keyframes demo-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.demo-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 12px 20px;
+}
+.demo-h h2 {
+  font-size: 20px;
+}
+.demo-h button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: none;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.demo-h button:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.demo video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.6;
+  background: #0a0a0a;
+}
+.demo-c {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.demo-c li {
+  flex: 1;
+}
+.demo-c button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-top: 2px solid transparent;
+  color: var(--ink);
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  opacity: 0.66;
+  cursor: pointer;
+}
+.demo-c button:hover,
+.demo-c [aria-current] {
+  opacity: 1;
+}
+.demo-c [aria-current] {
+  border-top-color: var(--co);
+}
+.demo-f {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  max-width: none;
+  margin: 0;
+  padding: 14px 20px 18px;
+  font-size: 15px;
+}
+.demo-f span {
+  opacity: 0.7;
+}
+@media (max-width: 620px) {
+  .demo {
+    width: 100vw;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .demo-c {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo[open] {
+    animation: none;
+  }
 }
 .stretch::after {
   content: "";
@@ -1269,16 +1431,14 @@ nav.top .lang {
   .offers {
     grid-template-columns: minmax(0, 1fr);
   }
-  .wgroup {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .wall {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .wgroup > *,
-  .tile.wide,
-  .g-agents .tile:not(.wide) {
-    grid-column: span 2;
+  .wall > *,
+  .wall > :nth-child(-n + 2) {
+    grid-column: auto;
   }
-  .tile,
-  .tile.wide {
+  .tile {
     min-height: 0;
   }
   .tile .scene {
