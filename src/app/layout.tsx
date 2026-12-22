@@ -1,6 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import Assistant from "@/components/Assistant";
 import SiteNav from "@/components/SiteNav";
 import { PERSON } from "@/content/site";
 import "./globals.css";
@@ -79,6 +80,7 @@ export default function RootLayout({
           <a href={PERSON.linkedin}>LinkedIn</a>
           <a href={`mailto:${PERSON.email}`}>Email</a>
         </footer>
+        <Assistant />
         <script
           type="application/ld+json"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static structured data

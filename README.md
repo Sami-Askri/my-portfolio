@@ -8,12 +8,14 @@ Source of [samiaskri.com](https://samiaskri.com): a software and AI engineer's p
 - **Results, with the caveats.** RL agents compared with the baseline they have to beat, with the fine print next to the number.
 - **One page per project**, each with a short animation of how it works.
 - **Ask this portfolio**: a scripted agent that answers from the site's own content and shows each "tool call". No model, no API key.
+- **An assistant**: a small 3D robot that holds up a sign, and opens a chat that knows the projects and services. Answers come from Claude; without an API key it falls back to short written answers.
+- **An MCP server** at `/api/mcp`, so the portfolio can be plugged into Claude or any MCP client.
 - **French version** at `/fr`, with a language switch on every page.
 - **Work with me** at `/work-with-me`: a freelance page, unlisted and not indexed for now.
 
 ## Stack
 
-Next.js (App Router, fully static), React, TypeScript, Three.js, plain CSS. Biome for lint and formatting. Vercel Analytics.
+Next.js (App Router; static pages plus two API routes), React, TypeScript, Three.js, plain CSS, the Claude API and the MCP SDK. Biome for lint and formatting. Vercel Analytics.
 
 ## Where things live
 
@@ -21,12 +23,36 @@ Next.js (App Router, fully static), React, TypeScript, Three.js, plain CSS. Biom
 |---|---|
 | `src/content/site.ts` | All English content: projects, results, stack, contact |
 | `src/content/i18n.ts` | French text and interface strings |
+| `src/content/services.ts` | Services, process and FAQ, shared by `/work-with-me`, the assistant and the MCP server |
+| `src/components/Assistant.tsx` | The assistant: sign texts, chat panel |
+| `src/lib/mascotScene.ts` | The 3D robot and its moves (loaded on demand) |
+| `src/lib/assistant/` | What the assistant knows, its written fallback answers, and rate limits |
+| `src/app/api/` | `chat` (the assistant) and `mcp` (the MCP server) |
 | `src/lib/networkScene.ts` | The 3D network (loaded on demand) |
 | `src/lib/explainers.ts` | The nine project animations (canvas) |
 | `src/components/` | Page sections |
 | `src/app/` | Routes, metadata, sitemap, share images |
 
 To add a project: add it to `PROJECTS` in `site.ts`, its French text in `i18n.ts`, an icon in `Icon.tsx`, and an animation in `explainers.ts`. The hero network has room for nine project neurons.
+
+## The assistant
+
+Set these where the site is hosted (Vercel: Settings, Environment Variables):
+
+| Variable | |
+|---|---|
+| `ANTHROPIC_API_KEY` | Turns on live answers. Without it, visitors get the written ones. |
+| `ASSISTANT_MODEL` | Optional. Defaults to `claude-opus-5-5`; `claude-haiku-5-5` is much cheaper. |
+
+The rate limits in `src/lib/assistant/limits.ts` are per server instance, so also set a monthly spend limit in the Claude Console.
+
+To use the MCP server from Claude Code (once deployed):
+
+```bash
+claude mcp add --transport http sami-askri https://samiaskri.com/api/mcp
+```
+
+It is read-only and has four tools: `search_projects`, `get_project`, `get_services` and `get_profile`.
 
 ## Run it
 
