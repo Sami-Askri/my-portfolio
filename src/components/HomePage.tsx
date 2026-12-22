@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import AgentTour from "@/components/AgentTour";
-import Hero from "@/components/Hero";
 import Icon from "@/components/Icon";
+import NetworkHero from "@/components/NetworkHero";
 import ProjectTile from "@/components/ProjectTile";
 import Results from "@/components/Results";
 import Scene from "@/components/Scene";
@@ -31,7 +31,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <Hero locale={locale} />
+      <NetworkHero locale={locale} />
 
       <main>
         <section id="work" aria-labelledby="work-h">
@@ -76,8 +76,8 @@ export default function HomePage({ locale }: { locale: Locale }) {
         />
 
         <section id="results" className="split" aria-labelledby="results-h">
-          <div className="sside" style={world("dominoes")} data-scene-host>
-            <Scene id="dominoes" />
+          <div className="sside" style={world("learning-maze")} data-scene-host>
+            <Scene id="learning-maze" />
           </div>
           <div className="sbody">
             <h2 id="results-h">{t.results.h2}</h2>
@@ -169,7 +169,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
         <section
           id="contact"
           className="contact"
-          style={world("courier")}
+          style={world("graph-globe")}
           aria-labelledby="contact-h"
           data-scene-host
         >
@@ -192,7 +192,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
             </div>
             <p className="mail">{PERSON.email}</p>
           </div>
-          <Scene id="courier" />
+          <Scene id="graph-globe" />
         </section>
       </main>
     </>

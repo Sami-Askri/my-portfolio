@@ -36,7 +36,7 @@
   },
   "overrides": [
     {
-      "includes": ["src/lib/explainers.ts"],
+      "includes": ["src/lib/explainers.ts", "src/lib/networkScene.ts"],
       "linter": {
         "rules": {
           "suspicious": {

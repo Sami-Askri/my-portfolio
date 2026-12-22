@@ -21,11 +21,7 @@ export const metadata: Metadata = {
 export default function WorkWithMe() {
   return (
     <main className="work">
-      <header
-        className="phero"
-        style={{ "--sbg": "#ffc629", "--sink": "#120d0a" } as CSSProperties}
-        data-scene-host
-      >
+      <header className="phero" data-scene-host>
         <div className="pcopy">
           <h1>AI agents and automations, built to be used</h1>
           <p className="line">
@@ -113,12 +109,7 @@ export default function WorkWithMe() {
         </div>
       </section>
 
-      <section
-        className="contact"
-        style={{ "--sbg": "#ff6242", "--sink": "#120d0a" } as CSSProperties}
-        aria-labelledby="go-h"
-        data-scene-host
-      >
+      <section className="contact" aria-labelledby="go-h" data-scene-host>
         <div className="ccopy">
           <h2 id="go-h">Tell me what slows your team down</h2>
           <p className="lead">
@@ -137,7 +128,7 @@ export default function WorkWithMe() {
             </a>
           </div>
         </div>
-        <Scene id="paper-planes" transparent />
+        <Scene id="graph-globe" transparent />
       </section>
     </main>
   );

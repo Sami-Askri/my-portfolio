@@ -19,12 +19,12 @@ export const STACK_SCENE: SceneId[] = [
   "particle-brain",
   "builder-crane",
   "chip-city",
+  "server-room",
   "data-pipeline",
-  "fishing",
   "blueprint",
 ];
 
-export const OFFER_SCENE: SceneId[] = ["mcp", "inbox", "guardrail"];
+export const OFFER_SCENE: SceneId[] = ["tool-caller", "mcp", "guardrail"];
 
 type Two = Record<Locale, string>;
 
@@ -50,8 +50,8 @@ export const TOUR: { id: SceneId; name: Two; text: Two }[] = [
     id: "mcp",
     name: { en: "MCP", fr: "MCP" },
     text: {
-      en: "One standard plug between agents and your systems. This site has its own MCP server.",
-      fr: "Une prise standard entre les agents et vos systèmes. Ce site a son propre serveur MCP.",
+      en: "One standard port between agents and your systems. This site has its own MCP server.",
+      fr: "Un port standard entre les agents et vos systèmes. Ce site a son propre serveur MCP.",
     },
   },
   {
@@ -102,30 +102,6 @@ export const TOUR: { id: SceneId; name: Two; text: Two }[] = [
       fr: "Chaque action passe un contrôle avant d'être exécutée, et les plus risquées s'arrêtent ici.",
     },
   },
-  {
-    id: "human-approval",
-    name: { en: "Your approval", fr: "Votre accord" },
-    text: {
-      en: "For anything that matters, it stops and asks a person first.",
-      fr: "Pour tout ce qui compte, il s'arrête et demande d'abord à un humain.",
-    },
-  },
-  {
-    id: "sandbox",
-    name: { en: "Sandbox", fr: "Le bac à sable" },
-    text: {
-      en: "It can build and break things in here without touching anything real.",
-      fr: "Il peut construire et casser ici sans toucher à quoi que ce soit de réel.",
-    },
-  },
-  {
-    id: "evals",
-    name: { en: "Evals", fr: "Les évaluations" },
-    text: {
-      en: "Exam day. If you don't test an agent, you don't know if it works.",
-      fr: "Jour d'examen. Sans test, impossible de savoir si un agent fonctionne.",
-    },
-  },
 ];
 
 /** The wall of networks on the home page. */
@@ -147,8 +123,8 @@ export const NETS: { id: SceneId; name: Two }[] = [
     name: { en: "Gradient descent", fr: "Descente de gradient" },
   },
   {
-    id: "attention",
-    name: { en: "Attention", fr: "Attention" },
+    id: "glass-layers",
+    name: { en: "Feed-forward", fr: "Réseau dense" },
   },
   {
     id: "autoencoder",

@@ -23,7 +23,7 @@ const T = {
     live: "Answers by Claude, an AI model. It can be wrong. Please don't share private details.",
     scripted: "Short written answers for now, not a live AI model.",
     hello:
-      "Hi! I know Sami's projects and what he can build for you. What brings you here?",
+      "Hello. I know Sami's projects and what he can build for you. What brings you here?",
     placeholder: "Ask about Sami or your project…",
     label: "Your question",
     send: "Send",
@@ -31,10 +31,10 @@ const T = {
     thinking: "Thinking…",
     error: `I couldn't answer that. Try again, or email [${PERSON.email}](mailto:${PERSON.email}).`,
     signs: {
-      home: "Hi! Ask me",
-      results: "Do they hold up?",
-      work: "Which one fits you?",
-      stack: "Know your stack?",
+      home: "Ask me anything",
+      results: "Ask how it was tested",
+      work: "Ask about a project",
+      stack: "Ask about the stack",
       contact: "Got a project?",
       project: "Any questions?",
       services: "What do you need?",

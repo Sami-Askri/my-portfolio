@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { bot as createBot } from "@/lab/bot";
 
 /** sign: attract mode. peek: looks over the chat's top edge. */
 export type Mood = "sign" | "rest" | "peek" | "think" | "talk" | "happy";
@@ -24,7 +25,6 @@ type Pose = {
   tilt: number;
   lean: number;
   toe: number;
-  happy: number;
 };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -39,8 +39,7 @@ const during = (t: number, a: number, b: number, e = 0.35) =>
 
 const tint = (hex: string) => new THREE.Color(hex);
 
-const CORAL = "#ff5a1f";
-const TEAL = "#5fd3c4";
+const ORANGE = "#ff5a1f";
 
 export function createMascot(
   canvas: HTMLCanvasElement,
@@ -63,31 +62,23 @@ export function createMascot(
   pm.dispose();
   scene.environment = env;
   scene.environmentIntensity = 0.4;
-  const sun = new THREE.DirectionalLight(tint("#fff3e2"), 2.6);
-  sun.position.set(4, 8, 7);
+  const key = new THREE.DirectionalLight(tint("#fff6ec"), 3);
+  key.position.set(5, 7, 6);
+  const rim = new THREE.DirectionalLight(tint(ORANGE), 4);
+  rim.position.set(-6, 3, -4);
   scene.add(
-    sun,
-    new THREE.HemisphereLight(tint("#dbe9ff"), tint("#4a5668"), 1.2),
+    key,
+    rim,
+    new THREE.HemisphereLight(tint("#ffffff"), tint("#2a2522"), 0.5),
   );
   const cam = new THREE.PerspectiveCamera(22, 1, 0.1, 60);
 
   /* ---------- parts ---------- */
-  const paint = (color: string, roughness = 0.42) =>
-    new THREE.MeshPhysicalMaterial({
-      color: tint(color),
-      roughness,
-      clearcoat: 0.5,
-      clearcoatRoughness: 0.3,
-    });
-  const body = paint("#f3f5f8");
-  const coral = paint(CORAL);
-  const dark = paint("#161c25", 0.3);
-  const steel = new THREE.MeshStandardMaterial({
-    color: tint("#aeb6c4"),
-    roughness: 0.28,
-    metalness: 0.9,
-  });
-  const glow = new THREE.MeshBasicMaterial({ color: tint(TEAL) });
+  // The same robot as in the site's 3D scenes.
+  const rig = createBot(scene, {});
+  const bot = rig.g;
+  const { D: dark, A: orange } = rig.mats;
+  const glow = new THREE.MeshBasicMaterial({ color: tint(ORANGE) });
 
   const add = (
     parent: THREE.Object3D,
@@ -117,76 +108,6 @@ export function createMascot(
       Math.min(r, w / 2.01, h / 2.01, d / 2.01),
     );
   const ball = (r: number) => new THREE.SphereGeometry(r, 24, 18);
-  const rod = (r: number, h: number) => new THREE.CylinderGeometry(r, r, h, 24);
-  const pill = (r: number, h: number) => new THREE.CapsuleGeometry(r, h, 6, 16);
-
-  const bot = group(scene);
-  const torso = group(bot, 0, 1.3, 0);
-  add(torso, box(1.12, 1.02, 0.8, 0.24), body);
-  add(torso, box(1, 0.16, 0.74, 0.07), coral, 0, -0.44, 0);
-  add(torso, rod(0.11, 0.05), glow, 0, 0.1, 0.41).rotation.x = Math.PI / 2;
-  add(torso, rod(0.15, 0.22), steel, 0, 0.56, 0);
-  const head = group(torso, 0, 0.98, 0);
-  add(head, box(1.42, 1, 0.96, 0.28), body);
-  add(head, box(1.16, 0.66, 0.1, 0.05), dark, 0, 0, 0.46);
-  for (const s of [-1, 1])
-    add(head, rod(0.17, 0.14), coral, s * 0.76).rotation.z = Math.PI / 2;
-  add(head, rod(0.03, 0.3), steel, 0, 0.63, 0);
-  const tip = add(head, ball(0.09), glow, 0, 0.82, 0);
-  const eyes = [-1, 1].map((s) => {
-    const e = add(head, pill(0.1, 0.11), glow, s * 0.25, 0.03, 0.52);
-    e.scale.z = 0.35;
-    return e;
-  });
-
-  const UP = V(0, 1, 0);
-  const d = V();
-  const n = V();
-  const span = (m: THREE.Mesh, a: V3, b: V3) => {
-    d.subVectors(b, a);
-    const l = d.length() || 1e-4;
-    m.position.copy(a).addScaledVector(d, 0.5);
-    m.scale.y = l;
-    m.quaternion.setFromUnitVectors(UP, d.multiplyScalar(1 / l));
-  };
-  /** Two bones and three joints; pose() bends the middle joint toward `pole`. */
-  const limb = (l1: number, l2: number, r: number, pole: V3) => {
-    const a = add(bot, rod(r, 1), steel);
-    const b = add(bot, rod(r * 0.85, 1), steel);
-    const j = [1.35, 1.4, 1.2].map((k) => add(bot, ball(r * k), coral));
-    const mid = V();
-    const end = V();
-    return {
-      end,
-      pose(from: V3, to: V3) {
-        d.subVectors(to, from);
-        const max = (l1 + l2) * 0.999;
-        const L = clamp(d.length(), 0.01, max);
-        d.normalize();
-        end.copy(from).addScaledVector(d, L);
-        const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L);
-        const h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
-        n.copy(pole).addScaledVector(d, -pole.dot(d)).normalize();
-        mid.copy(from).addScaledVector(d, x).addScaledVector(n, h);
-        span(a, from, mid);
-        span(b, mid, end);
-        j[0].position.copy(from);
-        j[1].position.copy(mid);
-        j[2].position.copy(end);
-      },
-    };
-  };
-  const arms = [-1, 1].map((s) => limb(0.52, 0.5, 0.1, V(s * 0.7, -0.5, -0.6)));
-  const legs = [-1, 1].map(() => limb(0.4, 0.4, 0.12, V(0, 0, 1)));
-  const hands = [0, 1].map(() => {
-    const h = group(bot);
-    add(h, ball(0.17), body);
-    for (const k of [-1, 0, 1])
-      add(h, pill(0.045, 0.11), dark, k * 0.085, -0.02, 0.16).rotation.x =
-        Math.PI / 2;
-    return h;
-  });
-  const feet = [0, 1].map(() => add(bot, box(0.4, 0.2, 0.62, 0.09), coral));
 
   // A soft disc instead of real shadows: cheap, and it works on transparency.
   const shade = document.createElement("canvas");
@@ -214,8 +135,8 @@ export function createMascot(
   shadow.rotation.x = -Math.PI / 2;
 
   /* ---------- the sign ---------- */
-  const SW = 2.5;
-  const SH = 1.2;
+  const SW = 2;
+  const SH = 0.86;
   const board = document.createElement("canvas");
   board.width = 640;
   board.height = Math.round((640 * SH) / SW);
@@ -223,14 +144,14 @@ export function createMascot(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   const sign = group(scene);
-  add(sign, box(SW + 0.18, SH + 0.18, 0.1, 0.09), dark);
+  add(sign, box(SW + 0.05, SH + 0.05, 0.07, 0.03), orange);
   add(
     sign,
     new THREE.PlaneGeometry(SW, SH),
     new THREE.MeshBasicMaterial({ map: tex }),
     0,
     0,
-    0.056,
+    0.041,
   );
   let words = opts.sign;
   let nextWords = words;
@@ -241,15 +162,15 @@ export function createMascot(
     const font = getComputedStyle(document.documentElement)
       .getPropertyValue("--font-archivo")
       .trim();
-    x.fillStyle = "#fffaf3";
+    x.fillStyle = "#141312";
     x.fillRect(0, 0, board.width, board.height);
-    x.fillStyle = "#14191f";
+    x.fillStyle = "#f4f1ee";
     x.textAlign = "center";
     x.textBaseline = "middle";
-    let size = 118;
+    let size = 104;
     let lines: string[] = [];
     for (; size > 40; size -= 4) {
-      x.font = `800 ${size}px ${font ? `${font}, ` : ""}sans-serif`;
+      x.font = `560 ${size}px ${font ? `${font}, ` : ""}sans-serif`;
       lines = [];
       let line = "";
       for (const w of words.split(" ")) {
@@ -279,12 +200,11 @@ export function createMascot(
 
   /* ---------- a laptop for the quiet moments, dots for thinking ---------- */
   const laptop = group(bot, 0, 0.62, 0.98);
-  const shell = paint("#4a586c");
-  add(laptop, box(0.95, 0.05, 0.62, 0.02), shell);
+  add(laptop, box(0.95, 0.05, 0.62, 0.02), dark);
   const lid = group(laptop, 0, 0.02, 0.3);
   lid.rotation.x = 0.35;
-  add(lid, box(0.95, 0.64, 0.04, 0.02), shell, 0, 0.33, 0);
-  add(lid, ball(0.07), coral, 0, 0.33, 0.03).scale.z = 0.3;
+  add(lid, box(0.95, 0.64, 0.04, 0.02), dark, 0, 0.33, 0);
+  add(lid, box(0.16, 0.02, 0.02, 0.01), glow, 0, 0.33, 0.03);
   const dots = [0, 1, 2].map((i) =>
     add(scene, ball(0.09 + i * 0.03), glow, 0.8 + i * 0.27, 3.0 + i * 0.2, 0.3),
   );
@@ -301,7 +221,6 @@ export function createMascot(
     tilt: 0,
     lean: 0,
     toe: 0,
-    happy: 0,
   });
   let mood: Mood = "sign";
   let since = 0; // seconds in this mood
@@ -317,34 +236,18 @@ export function createMascot(
     const p = rest();
     p.bob = Math.sin(t * 2.2) * 0.025;
     if (mood === "sign") {
-      // One loop: hold, lift and bounce, wave, lean out and look, small dance.
+      // One loop: hold, raise the sign, one short wave, a look around.
       const u = opts.reduce ? 0 : since % LOOP;
       const lift = during(u, 3, 6.2, 0.45);
       const wave = during(u, 8, 10.6, 0.4);
       const peer = during(u, 12.2, 14.2, 0.4);
-      const dance = during(u, 14.8, 16.8, 0.3);
-      const hop = lift * Math.abs(Math.sin((u - 3) * 5.2)) * 0.22;
-      p.y = hop + dance * Math.abs(Math.sin(u * 8)) * 0.08;
-      signAt.set(
-        wave * -0.35 + peer * 0.2,
-        1.12 + lift * 1.95 + p.bob + p.y,
-        1 - lift * 0.55,
-      );
-      sign.rotation.z =
-        Math.sin(t * 1.4) * 0.025 +
-        lift * Math.sin(u * 5.2) * 0.07 +
-        wave * 0.16 +
-        dance * Math.sin(u * 8) * 0.12;
-      const hy = 1.3 + p.bob + lift * 1.2;
-      p.hands = [
-        V(-1.02 + lift * 0.2, hy, 0.72 - lift * 0.4),
-        V(1.02 - lift * 0.2, hy, 0.72 - lift * 0.4),
-      ];
-      p.hands[1].lerp(V(1.05 + Math.sin(t * 9) * 0.2, 2.3, 0.35), wave);
-      p.tilt = wave * 0.12 + peer * -0.22 + dance * Math.sin(u * 8) * 0.12;
-      p.happy = Math.max(lift, wave, dance);
-      p.turn = peer * -0.25 + dance * Math.sin(u * 4) * 0.2;
-      if (lift > 0.1 && hop > 0.08) p.toe = 0.3;
+      signAt.set(wave * -0.35 + peer * 0.2, 1.18 + lift * 0.2 + p.bob, 0.62);
+      sign.rotation.z = Math.sin(t * 0.9) * 0.012 + wave * 0.1;
+      const hy = 1.18 + p.bob + lift * 0.2;
+      p.hands = [V(-0.86, hy, 0.52), V(0.86, hy, 0.52)];
+      p.hands[1].lerp(V(1.05 + Math.sin(t * 5) * 0.12, 2.25, 0.35), wave);
+      p.tilt = wave * 0.1;
+      p.yaw = peer * -0.4;
     } else if (mood === "rest") {
       // Sits down with a laptop, glances up now and then.
       const glance = during(since % 9, 6, 7.8, 0.3);
@@ -373,16 +276,13 @@ export function createMascot(
         p.tilt = Math.sin(t * 2.6) * 0.06;
         p.pitch = Math.sin(t * 6) * 0.04;
       } else if (mood === "happy") {
-        p.y = Math.abs(Math.sin(since * 6)) * 0.14;
-        p.hands = [V(-1, 2.3, 0.2), V(1, 2.3, 0.2)];
-        p.happy = 1;
+        p.hands[1] = V(0.98, 2.2, 0.4);
+        p.pitch = Math.sin(Math.min(since, 0.8) * 8) * 0.12;
       }
     }
     return p;
   };
 
-  const sh = V();
-  const to = V();
   const apply = (p: Pose, t: number, k: number) => {
     const mix = (a: number, b: number) => a + (b - a) * k;
     cur.y = mix(cur.y, p.y);
@@ -393,27 +293,13 @@ export function createMascot(
     cur.tilt = mix(cur.tilt, p.tilt);
     cur.lean = mix(cur.lean, p.lean);
     cur.toe = mix(cur.toe, p.toe);
-    cur.happy = mix(cur.happy, p.happy);
     bot.position.y = cur.y;
     bot.rotation.y = cur.turn;
-    torso.position.set(0, 1.3 + cur.bob, 0);
-    torso.rotation.x = cur.lean;
-    torso.updateMatrix();
-    head.rotation.set(cur.pitch, cur.yaw, cur.tilt);
-    const blink = (t * 0.31) % 1 > 0.965 ? 0.12 : 1;
-    for (const e of eyes) e.scale.y = blink + (0.4 - blink) * cur.happy;
-    [-1, 1].forEach((s, i) => {
+    for (const i of [0, 1]) {
       cur.hands[i].lerp(p.hands[i], k);
       cur.feet[i].lerp(p.feet[i], k);
-      sh.set(s * 0.64, 0.28, 0).applyMatrix4(torso.matrix);
-      arms[i].pose(sh, cur.hands[i]);
-      hands[i].position.copy(arms[i].end);
-      sh.set(s * 0.27, -0.5, 0).applyMatrix4(torso.matrix);
-      const f = cur.feet[i];
-      legs[i].pose(sh, to.set(f.x, f.y + 0.14, f.z - 0.06));
-      feet[i].position.set(f.x, f.y, f.z + 0.04);
-      feet[i].rotation.x = cur.toe;
-    });
+    }
+    rig.tick(t, { ...cur, toe: [cur.toe, cur.toe] });
 
     signUp = mix(signUp, mood === "sign" ? 1 : 0);
     sign.visible = signUp > 0.02;
@@ -428,9 +314,6 @@ export function createMascot(
       const pulse = opts.reduce ? 1 : 0.75 + 0.35 * Math.sin(t * 5 - i * 0.9);
       o.scale.setScalar(Math.max(0.001, dotUp * pulse));
     });
-    tip.scale.setScalar(
-      mood === "think" && !opts.reduce ? 1.1 + Math.sin(t * 8) * 0.3 : 1,
-    );
     shadow.scale.setScalar(1 - cur.y * 0.6);
   };
 
@@ -445,10 +328,10 @@ export function createMascot(
     cam.aspect = w / h;
     // Peeking: the canvas bottom is the chat's top edge, at y = 1.55.
     const lo = peeking ? 1.55 : -0.1;
-    const hi = peeking ? 3.55 : 4.1;
+    const hi = peeking ? 3.1 : 3;
     const mid = (lo + hi) / 2;
     const tan = Math.tan((cam.fov * Math.PI) / 360);
-    const dist = Math.max((hi - lo) / 2, 1.5 / cam.aspect) / tan + 0.9;
+    const dist = Math.max((hi - lo) / 2, 1.12 / cam.aspect) / tan + 0.9;
     cam.position.set(0, mid + (peeking ? 0 : 0.5), dist);
     cam.lookAt(0, mid, 0);
     cam.updateProjectionMatrix();

@@ -4,9 +4,9 @@ Source of [samiaskri.com](https://samiaskri.com): a software and AI engineer's p
 
 ## What's on the site
 
-- **A crew of nine robots.** One per project, dancing across the hero; click one to open its project.
-- **Live 3D everywhere.** Projects, agent concepts, networks and stack each have their own scene, about 35 on the home page.
-- **3D lab** at `/lab`: all 84 scenes, filterable, with a full-screen viewer you can turn. `/lab#dj` links straight to one.
+- **A neural network you can click.** Each ringed neuron in the 3D hero is a project; clicking one flies into it.
+- **Live 3D everywhere.** Projects, agent concepts, networks and stack each have their own scene, most of them on the home page.
+- **3D lab** at `/lab`: 43 scenes, filterable, with a full-screen viewer you can turn. `/lab#mcp` links straight to one.
 - **Results, with the caveats.** RL agents compared with the baseline they have to beat, with the fine print next to the number.
 - **One page per project**, each with a short animation of how it works.
 - **An assistant**: a small 3D robot that holds up a sign, and opens a chat that knows the projects and services. Answers come from Claude; without an API key it falls back to short written answers.
@@ -26,11 +26,12 @@ Next.js (App Router; static pages plus two API routes), React, TypeScript, Three
 | `src/content/i18n.ts` | French text and interface strings |
 | `src/content/services.ts` | Services, process and FAQ, shared by `/work-with-me`, the assistant and the MCP server |
 | `src/components/Assistant.tsx` | The assistant: sign texts, chat panel |
+| `src/lib/networkScene.ts` | The neural network hero |
 | `src/lib/mascotScene.ts` | The 3D robot and its moves (loaded on demand) |
 | `src/lib/assistant/` | What the assistant knows, its written fallback answers, and rate limits |
 | `src/app/api/` | `chat` (the assistant) and `mcp` (the MCP server) |
 | `src/lib/stage.ts` | Runs every 3D scene with one WebGL context, and slows down gracefully |
-| `src/lab/` | The scenes themselves; `crew.js` is the hero |
+| `src/lab/` | The scenes themselves; `bot.js` is the robot, `kit.js` the shared light and materials |
 | `src/content/scenes.ts` | Name, colour and file of each scene |
 | `src/content/showcase.ts` | Which scene stands for which project, concept or tool |
 | `public/scenes/` | One still per scene, shown until it runs live and under reduced motion |
@@ -38,7 +39,7 @@ Next.js (App Router; static pages plus two API routes), React, TypeScript, Three
 | `src/components/` | Page sections |
 | `src/app/` | Routes, metadata, sitemap, share images |
 
-To add a project: add it to `PROJECTS` in `site.ts`, its French text in `i18n.ts`, an icon in `Icon.tsx`, and an animation in `explainers.ts`. Give it a robot in `src/lab/crew.js` and a scene in `showcase.ts`; the hero has room for nine.
+To add a project: add it to `PROJECTS` in `site.ts`, its French text in `i18n.ts`, an icon in `Icon.tsx`, and an animation in `explainers.ts`. Give it a scene in `showcase.ts`; the hero has room for nine.
 
 ## The assistant
 

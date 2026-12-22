@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-/** Black type on orange, with the robot crew along the bottom. */
+/** White type on black, beside the homepage's network. */
 export async function ogCard({
   kicker,
   title,
@@ -14,7 +14,7 @@ export async function ogCard({
   title: string;
   sub: string;
 }) {
-  const crew = await readFile(join(process.cwd(), "src/lib/og-crew.png"));
+  const net = await readFile(join(process.cwd(), "src/lib/og-network.png"));
   return new ImageResponse(
     <div
       style={{
@@ -22,34 +22,38 @@ export async function ogCard({
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        background: "#ff5a1f",
-        color: "#120d0a",
+        justifyContent: "center",
+        background: "#0a0a0a",
+        color: "#f4f1ee",
         padding: "44px 56px",
         position: "relative",
       }}
     >
       {/* biome-ignore lint/performance/noImgElement: rendered to a PNG */}
       <img
-        src={`data:image/png;base64,${crew.toString("base64")}`}
+        src={`data:image/png;base64,${net.toString("base64")}`}
         alt=""
         width={1200}
-        height={340}
-        style={{ position: "absolute", left: 0, bottom: 0 }}
+        height={630}
+        style={{ position: "absolute", left: 0, top: 0 }}
       />
-      <div style={{ fontSize: 27 }}>{kicker}</div>
+      <div style={{ fontSize: 27, color: "#ff5a1f" }}>{kicker}</div>
       <div
         style={{
-          fontSize: title.length > 34 ? 66 : 84,
-          fontWeight: 700,
-          lineHeight: 1,
-          letterSpacing: -3,
-          marginTop: 14,
-          textShadow: "1px 0 0 #120d0a",
+          fontSize: title.length > 34 ? 58 : 72,
+          lineHeight: 1.05,
+          letterSpacing: -2,
+          marginTop: 20,
+          maxWidth: 620,
         }}
       >
         {title}
       </div>
-      <div style={{ fontSize: 28, marginTop: 14 }}>{sub}</div>
+      <div
+        style={{ fontSize: 27, marginTop: 22, maxWidth: 560, color: "#c4bfba" }}
+      >
+        {sub}
+      </div>
     </div>,
     OG_SIZE,
   );

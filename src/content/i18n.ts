@@ -233,7 +233,7 @@ export const UI = {
   en: {
     nav: {
       work: "Work",
-      ask: "Ask the robot",
+      ask: "Ask",
       agents: "Agents",
       lab: "3D lab",
       contact: "Contact",
@@ -245,7 +245,9 @@ export const UI = {
       h1: "I build AI agents and the systems they run on.",
       sub: "Engineering student at CPE Lyon and work-study software engineer at Siemens Industry Software. Agents, full-stack and DevSecOps.",
       explore: "Explore projects",
-      projects: "Projects, one per robot",
+      hint: "Each ringed neuron is a project. Click one.",
+      talk: "Let's talk",
+      open: "Open project:",
     },
     results: {
       h2: "Agents checked against the baseline they have to beat",
@@ -279,7 +281,7 @@ export const UI = {
     },
     nets: {
       h2: "And the networks underneath",
-      all: "See all 84 scenes",
+      all: "See the 3D lab",
       allText:
         "Every 3D scene on this site is code: no downloaded models, no video.",
     },
@@ -313,7 +315,7 @@ export const UI = {
   fr: {
     nav: {
       work: "Projets",
-      ask: "Demander au robot",
+      ask: "Questions",
       agents: "Agents",
       lab: "Labo 3D",
       contact: "Contact",
@@ -325,7 +327,9 @@ export const UI = {
       h1: "Je construis des agents IA et les systèmes qui les font tourner.",
       sub: "Élève ingénieur à CPE Lyon et ingénieur logiciel en alternance chez Siemens Industry Software. Agents, full-stack et DevSecOps.",
       explore: "Voir les projets",
-      projects: "Les projets, un par robot",
+      hint: "Chaque neurone cerclé est un projet. Cliquez dessus.",
+      talk: "Discutons",
+      open: "Ouvrir le projet :",
     },
     results: {
       h2: "Des agents comparés à la stratégie qu'ils doivent battre",
@@ -359,7 +363,7 @@ export const UI = {
     },
     nets: {
       h2: "Et les réseaux en dessous",
-      all: "Voir les 84 scènes",
+      all: "Voir le labo 3D",
       allText:
         "Chaque scène 3D de ce site est du code : ni modèle téléchargé, ni vidéo.",
     },

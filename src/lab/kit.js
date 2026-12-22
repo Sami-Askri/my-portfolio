@@ -13,7 +13,7 @@ export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const rng = seed => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 /* ---- materials ---- */
-export const paint = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .42, metalness: 0, clearcoat: .5, clearcoatRoughness: .3, ...o });
+export const paint = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .46, metalness: .25, clearcoat: .35, clearcoatRoughness: .35, ...o });
 export const metal = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .28, metalness: .9, ...o });
 export const glass = (color, opacity = .2) => new THREE.MeshPhysicalMaterial({ color, roughness: .08, transparent: true, opacity, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
 export const light = (color, k = 1.6) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k) });
@@ -85,11 +85,14 @@ export const glyph = (draw, n, rnd, scale) => {
   return Array.from({ length: n }, () => { const i = on[(rnd() * on.length) | 0]; return V((i % 128 / 64 - 1 + rnd() / 64) * scale, (1 - (i >> 7) / 64) * scale, (rnd() - .5) * scale * .28); });
 };
 
-/** Sun, fill and a floor that only shows shadows, so the backdrop stays one flat colour. */
-export const studio = (c, { sun = 3, fill = 1, warm = '#fff3e2', sky = '#ffffff', ground = '#999999', from = [5, 9, 6], shadow = .22, size = 9, floor = 0 } = {}) => {
-  const s = new THREE.DirectionalLight(warm, sun); s.position.set(...from); s.castShadow = true; s.shadow.mapSize.set(c.big ? 2048 : 1024, c.big ? 2048 : 1024);
+/** Radial falloff, so the floor fades into the black page. */
+const falloff = () => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, '#fff'); g.addColorStop(.35, '#999'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); };
+/** One key light, two rims from behind, very little fill, and a dark floor. Per-scene colours are ignored on purpose: every scene shares this look. */
+export const studio = (c, { sun = 3, from = [5, 9, 6], size = 9, floor = 0 } = {}) => {
+  const s = new THREE.DirectionalLight('#fff6ec', sun * .95); s.position.set(...from); s.castShadow = true; s.shadow.mapSize.set(c.big ? 2048 : 1024, c.big ? 2048 : 1024);
   Object.assign(s.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: .5, far: 40 }); s.shadow.radius = 5; s.shadow.normalBias = .03;
-  c.scene.add(s, new THREE.HemisphereLight(sky, ground, fill));
-  if (floor !== null) { const f = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.ShadowMaterial({ opacity: shadow })); f.rotation.x = -Math.PI / 2; f.position.y = floor; f.receiveShadow = true; c.scene.add(f); }
+  const r1 = new THREE.DirectionalLight('#ff5a1f', 3.2); r1.position.set(-7, 1.6, -5); const r2 = new THREE.DirectionalLight('#ffffff', 2.2); r2.position.set(6, 5, -8);
+  c.scene.add(s, r1, r2, new THREE.HemisphereLight('#ffffff', '#1a1512', .2));
+  if (floor !== null) { const f = new THREE.Mesh(new THREE.PlaneGeometry(size * 3.4, size * 3.4), new THREE.MeshStandardMaterial({ color: '#1f1d1c', roughness: .6, metalness: .2, transparent: true, alphaMap: falloff(), depthWrite: false })); f.rotation.x = -Math.PI / 2; f.position.y = floor - .004; f.receiveShadow = true; f.renderOrder = -1; c.scene.add(f); }
   return s;
 };

@@ -8,6 +8,28 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
+/** The page's black. Every scene is drawn on it. */
+export const BLACK = "#0a0a0a";
+
+// One grade for every scene: colours collapse to graphite and white, and only
+// strong warm tones survive, as the site's orange.
+THREE.ShaderChunk.tonemapping_pars_fragment =
+  THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+    "vec3 CustomToneMapping( vec3 color ) { return color; }",
+    `vec3 CustomToneMapping( vec3 color ) {
+      color = max( color * toneMappingExposure, vec3( 0. ) );
+      float mx = max( color.r, max( color.g, color.b ) );
+      float mn = min( color.r, min( color.g, color.b ) );
+      float sat = ( mx - mn ) / max( mx, 1e-4 );
+      float warm = smoothstep( .7, .9, sat ) * step( color.g, color.r * 1.02 ) * smoothstep( -.12, .02, ( color.g - color.b ) / max( mx, 1e-4 ) );
+      float l = dot( color, vec3( .2126, .7152, .0722 ) );
+      l = l / ( 1. + .32 * l );
+      vec3 grey = vec3( l, l * .985, l * .965 );
+      vec3 orange = vec3( 1., .105, .014 ) * min( mx, 1.15 );
+      return mix( grey, orange, warm );
+    }`,
+  );
+
 type Tick = ((t: number, dt: number) => void) & {
   /** Optional: called once the camera is placed, before drawing. */
   after?(cam: THREE.PerspectiveCamera): void;
@@ -36,10 +58,8 @@ const MODULES: Record<string, () => Promise<{ default: unknown }>> = {
   concepts: () => import("@/lab/concepts"),
   more: () => import("@/lab/more"),
   last: () => import("@/lab/last"),
-  mascot: () => import("@/lab/mascot"),
   styles: () => import("@/lab/styles"),
   worlds: () => import("@/lab/worlds"),
-  crew: () => import("@/lab/crew"),
 };
 
 type Live = {
@@ -123,7 +143,7 @@ const start = () => {
   }
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.toneMapping = THREE.CustomToneMapping;
   renderer.setPixelRatio(1);
   renderer.setScissorTest(true);
   const pm = new THREE.PMREMGenerator(renderer);
@@ -194,8 +214,8 @@ const build = async (s: Slot) => {
     const def = s.def;
     const scene = new THREE.Scene();
     scene.environment = env;
-    scene.environmentIntensity = def.env ?? 0.35;
-    if (!s.transparent) scene.background = new THREE.Color(def.bg);
+    scene.environmentIntensity = (def.env ?? 0.35) * 0.6;
+    if (!s.transparent) scene.background = new THREE.Color(BLACK);
     const live: Live = {
       scene,
       composer: null,
@@ -212,6 +232,9 @@ const build = async (s: Slot) => {
     };
     s.live = live;
     scene.traverse((o) => {
+      // Labels and lights go through the same colour grade as everything else.
+      if (o instanceof THREE.Mesh || o instanceof THREE.Line)
+        for (const m of [o.material].flat()) m.toneMapped = true;
       if (
         o instanceof THREE.Points &&
         o.material instanceof THREE.PointsMaterial

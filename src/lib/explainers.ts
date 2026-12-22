@@ -18,7 +18,7 @@ export function makeExplainers(
     mut: "#b3a499",
     pan: "#241b16",
     ln: "#46362c",
-    bg: "#120d0a",
+    bg: "#0a0a0a",
   };
   const rr = (x, y, w, h, r) => {
     ex.beginPath();
@@ -368,18 +368,18 @@ export function makeExplainers(
           5,
           36,
           30,
-          s === 3 && i === 0 ? "#2a1f19" : "#120d0a",
+          s === 3 && i === 0 ? "#1a1918" : "#0a0a0a",
           null,
           15,
         );
         box(bx - 10, 10 + bob, 20, 18, c, null, 5);
-        ex.fillStyle = "#120d0a";
+        ex.fillStyle = "#0a0a0a";
         if (on && k === 3) {
-          tx("×", bx - 4, 24 + bob, "#120d0a", 11);
-          tx("×", bx + 4, 24 + bob, "#120d0a", 11);
+          tx("×", bx - 4, 24 + bob, "#0a0a0a", 11);
+          tx("×", bx + 4, 24 + bob, "#0a0a0a", 11);
         } else if (on && k === 2) {
-          tx("^", bx - 4, 25 + bob, "#120d0a", 12);
-          tx("^", bx + 4, 25 + bob, "#120d0a", 12);
+          tx("^", bx - 4, 25 + bob, "#0a0a0a", 12);
+          tx("^", bx + 4, 25 + bob, "#0a0a0a", 12);
         } else {
           const bl = Math.sin(t * 3 + i) > 0.95 ? 1 : 4;
           ex.fillRect(bx - 6, 17 + bob, 3, bl);
@@ -459,7 +459,7 @@ export function makeExplainers(
         tx(n, x + 60, 124, C.ink, 16);
         tx(sub[i], x + 60, 148, C.mut, 13);
         if (done)
-          dot(x + 108, 92, 9, C.te), tx("✓", x + 108, 97, "#120d0a", 12);
+          dot(x + 108, 92, 9, C.te), tx("✓", x + 108, 97, "#0a0a0a", 12);
       });
       dot(px, 130, 7, C.co, 16);
       if (s >= 2) {
@@ -679,7 +679,7 @@ export function makeExplainers(
       meals.forEach((m, i) => {
         const k = s >= 3 ? 1 : s === 2 ? cl(f * 4 - i) : 0;
         ex.globalAlpha = k;
-        box(276, 210 + i * 48, 148, 38, "#2a1f19", null, 8);
+        box(276, 210 + i * 48, 148, 38, "#1a1918", null, 8);
         tx(m, 286, 234 + i * 48, C.ink, 12, "left");
         ex.globalAlpha = 1;
       });
@@ -810,4 +810,4 @@ export function makeExplainers(
   };
 }
 
-export const EXPLAINER_BG = "#120d0a";
+export const EXPLAINER_BG = "#0a0a0a";
