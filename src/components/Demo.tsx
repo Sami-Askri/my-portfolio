@@ -95,21 +95,19 @@ export default function Demo({
               autoPlay={!reduce}
               onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}
             />
-            {d.chapters.length > 0 && (
-              <ol className="demo-c">
-                {d.chapters.map((c, i) => (
-                  <li key={c.at}>
-                    <button
-                      type="button"
-                      onClick={() => jump(c.at)}
-                      aria-current={i === current ? "step" : undefined}
-                    >
-                      {c.label[locale]}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
+            <ol className="demo-c">
+              {d.chapters.map((c, i) => (
+                <li key={c.at}>
+                  <button
+                    type="button"
+                    onClick={() => jump(c.at)}
+                    aria-current={i === current ? "step" : undefined}
+                  >
+                    {c.label[locale]}
+                  </button>
+                </li>
+              ))}
+            </ol>
             <p className="demo-f">
               <span>{d.note[locale]}</span>
               {link && (
